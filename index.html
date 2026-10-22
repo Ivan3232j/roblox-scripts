@@ -4,12 +4,493 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Roblox Studio: скрипты курса</title>
-  <meta name="description" content="Готовые скрипты для уроков Roblox Studio для детей 9–12 лет. Удобное копирование в один клик и режим проектора.">
+  <meta name="description" content="Готовые скрипты и теория уроков Roblox Studio для детей 9–12 лет. Удобное копирование в один клик.">
 
-  <!-- Шрифт Montserrat от Google Fonts -->
+  <!-- Шрифт Montserrat и Fira Code от Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Данные курса (модули, уроки с теорией, скрипты) — встроены в файл -->
+  <script>
+// ============================================================
+//  Данные курса Roblox Studio
+//  MODULES — модули, LESSONS — уроки с теорией, SCRIPTS — код
+//
+//  Как добавить урок: допиши объект в LESSONS.
+//  Как добавить скрипт: допиши объект в SCRIPTS.
+//  theory — блоки теории урока: { h: "заголовок", text: "текст" }
+//           или { h: "...", list: ["пункт", "пункт"] }
+// ============================================================
+
+const MODULES = [
+  { id: 1, title: "Модуль 1. Обби" },
+  { id: 2, title: "Модуль 2. Тайкун" },
+];
+
+const LESSONS = [
+  // ---------- МОДУЛЬ 1 ----------
+  {
+    id: 1, module: 1, title: "Урок 1. Знакомство со Studio",
+    theory: [
+      { h: "Инструменты", list: [
+        "Select — выбрать деталь",
+        "Move — переместить",
+        "Scale — изменить размер",
+        "Rotate — повернуть",
+      ] },
+      { h: "Пять примитивных форм", list: [
+        "Block — параллелепипед",
+        "Sphere — шар",
+        "Cylinder — цилиндр",
+        "Wedge — клин",
+        "Corner Wedge — угловой клин",
+      ] },
+      { h: "Свойства детали", list: [
+        "Color — цвет",
+        "Material — материал: Plastic, Wood, Metal, Neon",
+        "Anchor — закрепляет деталь, иначе она упадёт при запуске",
+      ] },
+    ],
+  },
+  {
+    id: 2, module: 1, title: "Урок 2. Первый скрипт",
+    theory: [
+      { h: "Где живёт скрипт", text: "Скрипт кладётся внутрь детали. Тогда он обращается к ней через script.Parent — это значит «та деталь, в которой я лежу»." },
+      { h: "Событие Touched", text: "Срабатывает в момент, когда детали кто-то коснулся. После касания выполняется код внутри скобок." },
+      { h: "Свойства, которые меняем", list: [
+        "Color — цвет детали",
+        "Transparency — прозрачность: 0 видно, 1 невидимка",
+        "CanCollide — твёрдость: false, и сквозь деталь можно провалиться",
+        "CanTouch — ловит ли деталь касания; false спасает от повторных срабатываний",
+      ] },
+    ],
+  },
+  {
+    id: 3, module: 1, title: "Урок 3. Кнопка и другой объект",
+    theory: [
+      { h: "Скрипт может управлять чужой деталью", text: "До этого скрипт менял только свою деталь. Теперь он обращается к другой: workspace.Bridge — это деталь с именем Bridge, лежащая в Workspace." },
+      { h: "Важно про имена", text: "Если переименовать деталь в Explorer, скрипт её не найдёт и выдаст ошибку в Output. Имя в коде и имя детали должны совпадать." },
+      { h: "Два скрипта наоборот", text: "Одна кнопка убирает мост, вторая возвращает. Код одинаковый, отличаются только значения: false и true, 1 и 0." },
+    ],
+  },
+  {
+    id: 4, module: 1, title: "Урок 4. Проверка игрока",
+    theory: [
+      { h: "Зачем нужна проверка", text: "Touched срабатывает от любого касания: от детали, от шапки, от другого игрока. Если не проверить, кнопка сработает от упавшего кубика." },
+      { h: "Humanoid", text: "Humanoid есть только у персонажа. Если он найден внутри того, кто коснулся, значит коснулся человек." },
+      { h: "Условие if", text: "if выполняет код только тогда, когда условие верно. Читается так: «если нашли Humanoid, то делаем дальше»." },
+    ],
+  },
+  {
+    id: 5, module: 1, title: "Урок 5. Чекпоинт и финиш",
+    theory: [
+      { h: "Контрольная точка", text: "Чекпоинт — это объект SpawnLocation, а не обычная деталь. У него должно быть Neutral = true и Enabled = true." },
+      { h: "RespawnLocation", text: "Свойство самого игрока. Записали в него точку — и после гибели игрок появится именно здесь." },
+      { h: "Стартовая точка", text: "Скрипт с PlayerAdded нужен ровно один, только на первой точке. Без него Roblox выберет случайный чекпоинт, и игрок может появиться в середине уровня." },
+      { h: "Надпись на экране", text: "Надпись заранее собрана в StarterGui: ScreenGui и внутри TextLabel. Скрипт только показывает её и прячет. У каждого игрока своя копия интерфейса — поэтому надпись видит лишь тот, кто дошёл." },
+    ],
+  },
+  {
+    id: 6, module: 1, title: "Урок 6. Движение",
+    theory: [
+      { h: "TweenService", text: "Плавно переводит деталь из одного состояния в другое. Мы задаём цель — новую позицию — и время, за которое деталь туда доедет." },
+      { h: "Два параметра", list: [
+        "Vector3 — куда и насколько далеко: три числа по осям X, Y, Z",
+        "Время в TweenInfo — за сколько секунд деталь доедет",
+      ] },
+      { h: "Почему цель относительная", text: "Мы пишем platform.Position + Vector3.new(...), то есть считаем от текущего места. Поэтому скрипт можно скопировать на любую деталь, и она поедет от себя." },
+      { h: "Деталь должна быть Anchored", text: "Иначе физика потянет её вниз и движение сломается." },
+    ],
+  },
+
+  // ---------- МОДУЛЬ 2 ----------
+  {
+    id: 7, module: 2, title: "Урок 7. Тайкун. Строим базу",
+    theory: [
+      { h: "Что такое тайкун", text: "Игра, в которой ты строишь и развиваешь своё хозяйство: зарабатываешь деньги, покупаешь постройки, а постройки приносят ещё больше денег. Слово tycoon переводится как «магнат»." },
+      { h: "Как устроен любой тайкун", list: [
+        "Собираешь монеты — появляются первые деньги",
+        "Ставишь генератор — доход идёт сам",
+        "Жмёшь кнопку — покупаешь постройку",
+        "Постройка приносит больше — покупаешь следующую",
+      ] },
+      { h: "Модель (Model)", text: "Несколько деталей, собранных в один объект. Модель можно двигать, копировать и прятать целиком. Собрать детали в модель: выделить их и нажать Ctrl + G." },
+      { h: "PrimaryPart", text: "Главная деталь модели. По ней Roblox понимает, где находится вся модель. Без неё копия может появиться со смещением." },
+      { h: "Надпись над постройкой", text: "Собирается вручную: внутрь PrimaryPart вставляется BillboardGui, внутрь него TextLabel. Включи TextScaled = true и BackgroundTransparency = 1. Высота таблички — свойство StudsOffset." },
+      { h: "Склад ServerStorage", text: "Невидимое для игрока хранилище. Готовую постройку убирают туда, а кнопка потом достаёт копию. Важно: сначала поставь здание ровно на место, и только потом убирай на склад — модель запоминает свои координаты." },
+    ],
+  },
+  {
+    id: 8, module: 2, title: "Урок 8. Табло и монеты",
+    theory: [
+      { h: "Переменная", text: "Место в памяти, где хранится значение. В нашей игре это количество монет — число, которое растёт, когда игрок что-то собирает." },
+      { h: "leaderstats", text: "Особая папка. Если назвать её именно так, с маленькой буквы, Roblox сам покажет её содержимое на табло в правом верхнем углу экрана. При опечатке табло просто не появится, и ошибки не будет." },
+      { h: "Разбор скрипта табло", list: [
+        "PlayerAdded — срабатывает, когда игрок зашёл в игру",
+        "Instance.new — создаёт новый объект",
+        "Folder — папка, в ней лежат значения игрока",
+        "IntValue — объект, который хранит целое число",
+        "Parent — куда положить созданный объект",
+      ] },
+      { h: "Логика монеты", text: "Игрок коснулся монеты → проверяем, что это игрок → находим его счёт в leaderstats → прибавляем значение монеты → удаляем монету через Destroy." },
+      { h: "Монеты разной ценности", text: "Скрипт один и тот же, меняется только число COIN_VALUE и оформление. Правило баланса: чем ценнее монета, тем труднее её достать." },
+    ],
+  },
+];
+
+const SCRIPTS = [
+  // ---------- УРОК 2 ----------
+  {
+    lesson: 2, title: "Платформа меняет цвет", where: "Script внутри детали",
+    code: `local platform = script.Parent
+
+platform.Touched:Connect(function()
+    platform.Color = Color3.fromRGB(255, 0, 0)
+end)`,
+    params: [
+      "Цвет: три числа от 0 до 255 — красный, зелёный, синий",
+      "Попробуй (0, 255, 0) — зелёный, (0, 0, 255) — синий",
+    ],
+  },
+  {
+    lesson: 2, title: "Платформа проваливается", where: "Script внутри детали",
+    code: `local platform = script.Parent
+
+platform.Touched:Connect(function()
+    platform.CanCollide = false
+    platform.Transparency = 0.5
+end)`,
+    params: [
+      "Transparency: 0 — видно полностью, 1 — невидимка",
+      "CanCollide = false — сквозь деталь можно провалиться",
+    ],
+  },
+  {
+    lesson: 2, title: "Исчезающая платформа", where: "Script внутри детали",
+    code: `local platform = script.Parent
+
+platform.Touched:Connect(function()
+    platform.CanTouch = false     -- чтобы не срабатывало много раз
+
+    platform.Transparency = 0.5
+    task.wait(1)                  -- время до исчезновения
+
+    platform.Transparency = 1
+    platform.CanCollide = false
+    task.wait(3)                  -- время до возвращения
+
+    platform.Transparency = 0
+    platform.CanCollide = true
+    platform.CanTouch = true
+end)`,
+    params: [
+      "task.wait(1) — через сколько секунд платформа пропадёт",
+      "task.wait(3) — через сколько вернётся",
+    ],
+  },
+
+  // ---------- УРОК 3 ----------
+  {
+    lesson: 3, title: "Кнопка убирает мост", where: "Script внутри кнопки. Мост назови Bridge",
+    code: `local button = script.Parent
+local bridge = workspace.Bridge
+
+button.Touched:Connect(function()
+    bridge.CanCollide = false
+    bridge.Transparency = 1
+end)`,
+    params: [
+      "workspace.Bridge — название детали, которой управляем",
+      "Переименуешь мост — поменяй название и здесь",
+    ],
+  },
+  {
+    lesson: 3, title: "Кнопка возвращает мост", where: "Script внутри второй кнопки",
+    code: `local button = script.Parent
+local bridge = workspace.Bridge
+
+button.Touched:Connect(function()
+    bridge.CanCollide = true
+    bridge.Transparency = 0
+end)`,
+    params: [
+      "Тот же скрипт, что у первой кнопки — только значения наоборот",
+      "false стало true, 1 стало 0",
+    ],
+  },
+
+  // ---------- УРОК 4 ----------
+  {
+    lesson: 4, title: "Опасная зона (лава)", where: "Script внутри детали",
+    code: `local lava = script.Parent
+
+lava.Touched:Connect(function(hit)
+    if hit.Parent:FindFirstChild("Humanoid") then
+        hit.Parent.Humanoid.Health = 0
+    end
+end)`,
+    params: [
+      "Цвет и материал детали — лава, шипы, вода, кислота",
+      "Сам код менять не нужно",
+    ],
+  },
+  {
+    lesson: 4, title: "Кнопка только для игрока", where: "Script внутри кнопки. Мост назови Bridge",
+    code: `local button = script.Parent
+local bridge = workspace.Bridge
+
+button.Touched:Connect(function(hit)
+    if hit.Parent:FindFirstChild("Humanoid") then
+        bridge.CanCollide = false
+        bridge.Transparency = 1
+    end
+end)`,
+    params: [
+      "Теперь кнопка не сработает, если на неё упадёт деталь",
+      "Сравни со скриптом из урока 3 — добавилась одна проверка",
+    ],
+  },
+
+  // ---------- УРОК 5 ----------
+  {
+    lesson: 5, title: "Контрольная точка", where: "Script внутри SpawnLocation (не внутри Part!)",
+    code: `local checkpoint = script.Parent
+
+checkpoint.Touched:Connect(function(hit)
+    local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+    if player then
+        player.RespawnLocation = checkpoint
+    end
+end)`,
+    params: [
+      "Код не меняем",
+      "У SpawnLocation поставь Neutral = true и Enabled = true",
+    ],
+  },
+  {
+    lesson: 5, title: "Старт игры (кладётся один раз)", where: "Script внутри САМОЙ ПЕРВОЙ SpawnLocation",
+    code: `local checkpoint = script.Parent
+local Players = game:GetService("Players")
+
+Players.PlayerAdded:Connect(function(player)
+    player.RespawnLocation = checkpoint
+end)`,
+    params: [
+      "Этот скрипт нужен только на стартовой точке",
+      "Без него игрок появляется на случайном чекпоинте",
+    ],
+  },
+  {
+    lesson: 5, title: "Финиш — надпись ПОБЕДА", where: "Script внутри финишной детали. В StarterGui нужен ScreenGui с TextLabel",
+    code: `local finish = script.Parent
+
+finish.Touched:Connect(function(hit)
+    local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+    if player then
+        local text = player.PlayerGui.ScreenGui.TextLabel
+        text.Visible = true
+        text.Text = "ПОБЕДА!"
+        task.wait(3)
+        text.Visible = false
+    end
+end)`,
+    params: [
+      "Текст надписи",
+      "task.wait(3) — сколько секунд висит надпись",
+      "Названия ScreenGui и TextLabel менять нельзя — скрипт их не найдёт",
+    ],
+  },
+
+  // ---------- УРОК 6 ----------
+  {
+    lesson: 6, title: "Движущаяся платформа", where: "Script внутри детали. Деталь должна быть Anchored",
+    code: `local TweenService = game:GetService("TweenService")
+local platform = script.Parent
+
+local goal = {}
+goal.Position = platform.Position + Vector3.new(0, 0, 20)
+
+local info = TweenInfo.new(
+    4,                        -- за сколько секунд доедет
+    Enum.EasingStyle.Linear,
+    Enum.EasingDirection.InOut,
+    -1,                       -- повторять бесконечно
+    true                      -- ехать обратно
+)
+
+TweenService:Create(platform, info, goal):Play()`,
+    params: [
+      "Vector3.new(0, 0, 20) — куда и насколько далеко ехать",
+      "Цифра 4 — за сколько секунд",
+    ],
+  },
+  {
+    lesson: 6, title: "Лифт (движение вверх)", where: "Script внутри детали. Деталь должна быть Anchored",
+    code: `local TweenService = game:GetService("TweenService")
+local platform = script.Parent
+
+local goal = {}
+goal.Position = platform.Position + Vector3.new(0, 30, 0)
+
+local info = TweenInfo.new(
+    5,                        -- за сколько секунд поднимется
+    Enum.EasingStyle.Linear,
+    Enum.EasingDirection.InOut,
+    -1,
+    true
+)
+
+TweenService:Create(platform, info, goal):Play()`,
+    params: [
+      "Тот же скрипт, что у платформы — поменяли только направление",
+      "Vector3.new(0, 30, 0) — средняя цифра это высота",
+    ],
+  },
+
+  // ---------- УРОК 8 ----------
+  {
+    lesson: 8, title: "Табло игрока", where: "Script в ServerScriptService — один раз на всю игру",
+    code: `local Players = game:GetService("Players")
+
+Players.PlayerAdded:Connect(function(player)
+    local stats = Instance.new("Folder")
+    stats.Name = "leaderstats"   -- имя менять нельзя!
+    stats.Parent = player
+
+    local coins = Instance.new("IntValue")
+    coins.Name = "Монеты"        -- название твоей валюты
+    coins.Parent = stats
+    coins.Value = 0
+end)`,
+    params: [
+      "Название валюты: Монеты, Болты, Кристаллы, Печеньки",
+      "Слово leaderstats менять нельзя — табло не появится",
+      "coins.Value = 0 — сколько монет у игрока в начале игры",
+    ],
+  },
+  {
+    lesson: 8, title: "Монета", where: "Script внутри монеты",
+    code: `local COIN_VALUE = 1   -- сколько даёт эта монета
+
+local coin = script.Parent
+
+coin.Touched:Connect(function(hit)
+    local player = game.Players:GetPlayerFromCharacter(hit.Parent)
+    if player then
+        coin.CanTouch = false   -- чтобы не сработало дважды
+        local coins = player.leaderstats["Монеты"]
+        coins.Value = coins.Value + COIN_VALUE
+        coin:Destroy()
+    end
+end)`,
+    params: [
+      "COIN_VALUE — сколько даёт монета: 1 обычная, 5 серебряная, 10 золотая",
+      "«Монеты» — то же название, что в скрипте табло",
+    ],
+  },
+
+  // ---------- БОНУСНЫЕ ----------
+  {
+    lesson: "Бонус", title: "Бустер прыжка", where: "Script внутри площадки",
+    code: `local platform = script.Parent
+
+local jumpPower = 150      -- сила прыжка (обычная = 50)
+local duration = 3         -- сколько секунд действует
+
+platform.Touched:Connect(function(hit)
+    local humanoid = hit.Parent:FindFirstChild("Humanoid")
+    if humanoid then
+        if humanoid:GetAttribute("Boosted") then return end
+        humanoid:SetAttribute("Boosted", true)
+
+        local normal = humanoid.JumpPower
+        humanoid.JumpPower = jumpPower
+
+        task.delay(duration, function()
+            if humanoid and humanoid.Parent then
+                humanoid.JumpPower = normal
+                humanoid:SetAttribute("Boosted", false)
+            end
+        end)
+    end
+end)`,
+    params: [
+      "jumpPower — сила прыжка",
+      "duration — сколько секунд работает",
+      "Если прыжок не меняется — у Humanoid включи UseJumpPower",
+    ],
+  },
+  {
+    lesson: "Бонус", title: "Беговая дорожка (конвейер)", where: "Script внутри длинной плоской детали, Anchored",
+    code: `local conveyor = script.Parent
+
+local SPEED = 20
+local DIRECTION = Vector3.new(-1, 0, 0)
+
+local onBelt = {}
+
+game:GetService("RunService").Heartbeat:Connect(function()
+    for character in pairs(onBelt) do
+        local root = character:FindFirstChild("HumanoidRootPart")
+        if root then
+            root.AssemblyLinearVelocity = DIRECTION * SPEED
+        end
+    end
+end)
+
+conveyor.Touched:Connect(function(hit)
+    local character = hit:FindFirstAncestorWhichIsA("Model")
+    if character and character:FindFirstChild("Humanoid") then
+        onBelt[character] = true
+    end
+end)
+
+conveyor.TouchEnded:Connect(function(hit)
+    local character = hit:FindFirstAncestorWhichIsA("Model")
+    if character then
+        onBelt[character] = nil
+    end
+end)`,
+    params: [
+      "SPEED — скорость дорожки",
+      "DIRECTION — направление: (-1,0,0), (1,0,0), (0,0,1), (0,0,-1)",
+    ],
+  },
+  {
+    lesson: "Бонус", title: "Трамплин", where: "Script внутри площадки",
+    code: `local platform = script.Parent
+local power = 100          -- сила подброса
+
+local busy = {}
+
+platform.Touched:Connect(function(hit)
+    local character = hit.Parent
+    local root = character:FindFirstChild("HumanoidRootPart")
+
+    if root and not busy[character] then
+        busy[character] = true
+
+        local push = Instance.new("BodyVelocity")
+        push.Velocity = Vector3.new(0, power, 0)
+        push.MaxForce = Vector3.new(0, math.huge, 0)
+        push.Parent = root
+
+        task.delay(0.2, function() push:Destroy() end)
+        task.delay(1, function() busy[character] = nil end)
+    end
+end)`,
+    params: ["power — высота подброса"],
+  },
+];
+
+// Экспорт для браузера
+if (typeof window !== 'undefined') {
+  window.MODULES = MODULES;
+  window.LESSONS = LESSONS;
+  window.SCRIPTS = SCRIPTS;
+}
+  </script>
 
   <style>
     /* ==========================================================================
@@ -38,7 +519,7 @@
       --font-main: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-code: 'Fira Code', Consolas, Monaco, 'Courier New', monospace;
 
-      /* Размеры шрифтов по умолчанию */
+      /* Размеры шрифтов */
       --fs-base: 16px;
       --fs-title: 22px;
       --fs-header: 28px;
@@ -46,17 +527,47 @@
       --fs-btn: 16px;
       --fs-badge: 14px;
       --space-card: 24px;
+      --fs-theory: 15px;
+      --fs-theory-h: 17px;
+      --fs-theory-title: 20px;
     }
 
-    /* РЕЖИМ ПРОЕКТОРА (увеличивает размеры в 1.5 раза для видимости с задних парт) */
-    html.projector-mode {
-      --fs-base: 24px;
-      --fs-title: 32px;
-      --fs-header: 38px;
-      --fs-code: 22px;
-      --fs-btn: 22px;
-      --fs-badge: 18px;
+    /* РЕЖИМ ПРОЕКТОРА: увеличивает всё — и код, и теорию */
+    body.projector {
+      --fs-base: 21px;
+      --fs-title: 30px;
+      --fs-header: 32px;
+      --fs-code: 24px;
+      --fs-btn: 20px;
+      --fs-badge: 17px;
       --space-card: 32px;
+      --fs-theory: 22px;
+      --fs-theory-h: 25px;
+      --fs-theory-title: 28px;
+    }
+    body.projector .main-container { max-width: 1600px; }
+    body.projector .lesson-btn { font-size: 17px; padding: 12px 16px; }
+    body.projector .module-heading { font-size: 14px; }
+
+    .projector-btn {
+      background: #ffffff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: var(--font-main);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .projector-btn:hover { background: var(--primary-light); }
+    .projector-btn[aria-pressed="true"] { background: var(--primary); color: #ffffff; }
+    .projector-btn:focus-visible, .lesson-btn:focus-visible, .copy-button:focus-visible {
+      outline: 3px solid var(--primary-glow);
+      outline-offset: 2px;
     }
 
     * {
@@ -74,7 +585,6 @@
       display: flex;
       flex-direction: column;
       -webkit-font-smoothing: antialiased;
-      transition: font-size 0.2s ease;
       font-size: var(--fs-base);
     }
 
@@ -139,43 +649,6 @@
       display: block;
     }
 
-    /* ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМА ПРОЕКТОРА */
-    .projector-toggle-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--primary-light);
-      border: 2px solid var(--primary);
-      color: var(--primary);
-      padding: 10px 18px;
-      border-radius: 50px;
-      font-family: var(--font-main);
-      font-size: var(--fs-btn);
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      user-select: none;
-      outline: none;
-    }
-
-    .projector-toggle-btn:hover {
-      background: var(--primary);
-      color: #ffffff;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 14px var(--primary-glow);
-    }
-
-    .projector-toggle-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      box-shadow: 0 0 0 3px rgba(131, 58, 224, 0.35);
-    }
-
-    .projector-toggle-btn .toggle-icon {
-      font-size: 1.2em;
-      line-height: 1;
-    }
-
     /* ==========================================================================
        ОСНОВНОЙ МАКЕТ: СЛЕВА УРОКИ, СПРАВА КАРТОЧКИ
        ========================================================================== */
@@ -185,13 +658,13 @@
       margin: 24px auto 40px auto;
       padding: 0 24px;
       display: grid;
-      grid-template-columns: 280px 1fr;
+      grid-template-columns: 290px 1fr;
       gap: 28px;
       align-items: start;
       flex: 1;
     }
 
-    /* САЙДБАР С УРОКАМИ */
+    /* САЙДБАР С МОДУЛЯМИ И УРОКАМИ */
     .sidebar {
       background: var(--card-bg);
       border-radius: var(--radius);
@@ -200,6 +673,8 @@
       position: sticky;
       top: 96px;
       border: 1px solid var(--border);
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
     }
 
     .sidebar-title {
@@ -219,7 +694,37 @@
     .lessons-nav {
       display: flex;
       flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Группировка по модулям */
+    .module-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 10px;
+    }
+
+    .module-group:first-of-type {
+      margin-top: 6px;
+    }
+
+    .module-heading {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--primary);
+      padding: 6px 12px 4px 12px;
+      display: flex;
+      align-items: center;
       gap: 6px;
+    }
+
+    .module-lessons-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     .lesson-btn {
@@ -227,17 +732,18 @@
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      padding: 12px 16px;
+      padding: 10px 14px;
       background: transparent;
       border: 2px solid transparent;
       border-radius: 10px;
       color: var(--text);
       font-family: var(--font-main);
-      font-size: var(--fs-base);
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       text-align: left;
       transition: all 0.15s ease;
+      line-height: 1.3;
     }
 
     .lesson-btn:hover {
@@ -252,12 +758,20 @@
     }
 
     .lesson-count {
-      font-size: 12px;
-      padding: 2px 8px;
+      font-size: 11px;
+      padding: 2px 7px;
       border-radius: 20px;
       background: rgba(0, 0, 0, 0.07);
       color: inherit;
       font-weight: 700;
+      white-space: nowrap;
+      margin-left: 8px;
+      flex-shrink: 0;
+    }
+
+    .lesson-count.theory-badge {
+      background: #f1e8fc;
+      color: var(--primary);
     }
 
     .lesson-btn.active .lesson-count {
@@ -265,7 +779,7 @@
       color: #ffffff;
     }
 
-    /* СЕКЦИЯ КОНТЕНТА СО СКРИПТАМИ */
+    /* СЕКЦИЯ КОНТЕНТА */
     .content-area {
       display: flex;
       flex-direction: column;
@@ -298,11 +812,11 @@
       border: 1px solid var(--border);
     }
 
-    /* ПОИСКОВАЯ СТРОКА ДЛЯ ДЕТЕЙ */
+    /* ПОИСКОВАЯ СТРОКА */
     .search-box {
       width: 100%;
       position: relative;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
 
     .search-input {
@@ -334,6 +848,110 @@
     }
 
     /* ==========================================================================
+       КАРТОЧКА ТЕОРИИ (СВЕТЛАЯ, БЕЗ КНОПКИ КОПИРОВАНИЯ)
+       ========================================================================== */
+    .theory-card {
+      background: #ffffff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      padding: var(--space-card);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .theory-card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .theory-icon-box {
+      width: 40px;
+      height: 40px;
+      background: var(--primary-light);
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .theory-card-title {
+      font-size: var(--fs-theory-title);
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .theory-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .theory-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #fafbff;
+      border: 1px solid #edf0f8;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .theory-block-title {
+      font-size: var(--fs-theory-h);
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theory-block-text {
+      font-size: var(--fs-theory);
+      color: #3b3b3b;
+      line-height: 1.6;
+    }
+
+    .theory-block-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .theory-block-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: var(--fs-theory);
+      color: #3b3b3b;
+      line-height: 1.5;
+    }
+
+    .theory-bullet {
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 1.2em;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .theory-term {
+      font-weight: 700;
+      color: #111111;
+    }
+
+    /* ==========================================================================
        КАРТОЧКА СКРИПТА
        ========================================================================== */
     .script-card {
@@ -353,7 +971,7 @@
       box-shadow: var(--shadow-lg);
     }
 
-    /* ВЕРХНЯЯ ЧАСТЬ КАРТОЧКИ: НАЗВАНИЕ И КНОПКА */
+    /* ВЕРХНЯЯ ЧАСТЬ КАРТОЧКИ */
     .card-top {
       display: flex;
       justify-content: space-between;
@@ -515,7 +1133,7 @@
       white-space: pre;
     }
 
-    /* СТИЛИ ДЛЯ ПОДСВЕТКИ LUA В БЛОКЕ */
+    /* СТИЛИ ДЛЯ ПОДСВЕТКИ LUA */
     .lua-comment { color: #6c7086; font-style: italic; }
     .lua-keyword { color: #cba6f7; font-weight: 600; }
     .lua-builtin { color: #89b4fa; font-weight: 500; }
@@ -593,41 +1211,6 @@
       font-size: var(--fs-title);
       font-weight: 700;
       color: var(--text-muted);
-    }
-
-    /* КАРТОЧКА ДЛЯ УРОКА БЕЗ СКРИПТОВ (УРОК 1) */
-    .lesson-empty-card {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-md);
-      border: 1px solid var(--border);
-      padding: 40px 24px;
-      text-align: center;
-    }
-
-    .lesson-next-btn {
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      padding: 12px 24px;
-      border-radius: 10px;
-      font-family: var(--font-main);
-      font-size: var(--fs-btn);
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 4px 12px var(--primary-glow);
-      transition: all 0.2s ease;
-      user-select: none;
-      margin-top: 20px;
-    }
-
-    .lesson-next-btn:hover {
-      background: var(--primary-hover);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(131, 58, 224, 0.35);
     }
 
     /* ПОДВАЛ */
@@ -723,20 +1306,7 @@
       .sidebar {
         position: static;
         padding: 12px;
-      }
-
-      .lessons-nav {
-        flex-direction: row;
-        overflow-x: auto;
-        padding-bottom: 6px;
-        -webkit-overflow-scrolling: touch;
-      }
-
-      .lesson-btn {
-        white-space: nowrap;
-        width: auto;
-        padding: 10px 14px;
-        gap: 8px;
+        max-height: 320px;
       }
 
       .header-container {
@@ -764,14 +1334,11 @@
         <div class="brand-icon">R</div>
         <div class="brand-text">
           <h1>Roblox Studio: скрипты курса</h1>
-          <span class="subtitle">Быстрые шпаргалки для юных разработчиков 🚀</span>
+          <span class="subtitle">Теория и готовые скрипты для уроков 🚀</span>
         </div>
       </div>
-
-      <!-- КНОПКА: РЕЖИМ ПРОЕКТОРА ДЛЯ БОЛЬШОГО ЭКРАНА / КЛАССА -->
-      <button id="projectorToggle" class="projector-toggle-btn" title="Увеличить текст в 1.5 раза для экрана проектора">
-        <span class="toggle-icon">🔍</span>
-        <span class="toggle-text">Режим проектора: Выкл</span>
+      <button id="projectorBtn" class="projector-btn" aria-pressed="false" title="Крупный текст для показа на проекторе">
+        <span>🖥️</span><span>Режим проектора</span>
       </button>
     </div>
   </header>
@@ -779,35 +1346,38 @@
   <!-- ОСНОВНОЙ КОНТЕНТ -->
   <div class="main-container">
     
-    <!-- ЛЕВАЯ КОЛОНКА: СПИСОК УРОКОВ -->
+    <!-- ЛЕВАЯ КОЛОНКА: МОДУЛИ И СПИСОК УРОКОВ -->
     <aside class="sidebar">
       <div class="sidebar-title">
-        <span>Уроки курса</span>
+        <span>Программа курса</span>
         <span id="totalLessonsBadge"></span>
       </div>
       <nav class="lessons-nav" id="lessonsNav">
-        <!-- Кнопки уроков генерируются динамически из массива скриптов -->
+        <!-- Группы модулей и кнопки уроков генерируются динамически -->
       </nav>
     </aside>
 
-    <!-- ПРАВАЯ КОЛОНКА: ПОИСК И КАРТОЧКИ СКРИПТОВ -->
+    <!-- ПРАВАЯ КОЛОНКА: ПОИСК, ТЕОРИЯ И КАРТОЧКИ СКРИПТОВ -->
     <main class="content-area">
-      <!-- Поиск по скриптам -->
+      <!-- Поиск по скриптам и теории -->
       <div class="search-box">
         <span class="search-icon">🔎</span>
         <input 
           type="text" 
           id="searchInput" 
           class="search-input" 
-          placeholder="Поиск механики (например: лава, мост, цвет, прыжок)..."
+          placeholder="Поиск механики или темы (монеты, лава, мост, цвет, прыжок)..."
           autocomplete="off"
         >
       </div>
 
       <div class="content-header">
-        <h2 id="currentLessonHeader" class="current-lesson-title">Все скрипты</h2>
+        <h2 id="currentLessonHeader" class="current-lesson-title">Все уроки курса</h2>
         <span id="scriptsCountBadge" class="scripts-counter">0 скриптов</span>
       </div>
+
+      <!-- Контейнер для теории урока (если есть) -->
+      <div id="theoryContainer"></div>
 
       <!-- Контейнер для карточек скриптов -->
       <div id="cardsList" style="display: flex; flex-direction: column; gap: 24px;"></div>
@@ -832,388 +1402,25 @@
   </button>
 
   <!-- ==========================================================================
-       СКРИПТЫ И ДАННЫЕ
-       ========================================================================== -->
+       ЛОГИКА САЙТА
+       Данные лежат в этом же файле выше (MODULES, LESSONS, SCRIPTS)
+       ========================================================================== */ -->
   <script>
-    // ============================================================
-    //  Скрипты курса Roblox Studio — Модуль 1
-    //  Чтобы добавить скрипт: допиши объект в массив SCRIPTS.
-    //  lesson — номер урока (или "Бонус")
-    //  title  — название механики
-    //  where  — куда вставить скрипт
-    //  code   — сам код (в обратных кавычках)
-    //  params — что можно менять
-    // ============================================================
-
-    const LESSONS = [
-      { id: 1, title: "Урок 1. Знакомство со Studio" },
-      { id: 2, title: "Урок 2. Первый скрипт" },
-      { id: 3, title: "Урок 3. Кнопка и другой объект" },
-      { id: 4, title: "Урок 4. Проверка игрока" },
-      { id: 5, title: "Урок 5. Чекпоинт и финиш" },
-      { id: 6, title: "Урок 6. Движение" },
-      { id: "Бонус", title: "Бонусные скрипты" },
-    ];
-
-    const SCRIPTS = [
-
-      // ---------- УРОК 1 ----------
-      // Скриптов нет: строим руками, изучаем инструменты и свойства.
-
-      // ---------- УРОК 2. Деталь меняет своё свойство ----------
-      {
-        lesson: 2,
-        title: "Платформа меняет цвет",
-        where: "Script внутри детали",
-        code: `local platform = script.Parent
-
-platform.Touched:Connect(function()
-	platform.Color = Color3.fromRGB(255, 0, 0)
-end)`,
-        params: [
-          "Цвет: три числа от 0 до 255 — красный, зелёный, синий",
-          "Попробуй (0, 255, 0) — зелёный, (0, 0, 255) — синий",
-        ],
-      },
-
-      {
-        lesson: 2,
-        title: "Платформа проваливается",
-        where: "Script внутри детали",
-        code: `local platform = script.Parent
-
-platform.Touched:Connect(function()
-	platform.CanCollide = false
-	platform.Transparency = 0.5
-end)`,
-        params: [
-          "Transparency: 0 — видно полностью, 1 — невидимка",
-          "CanCollide = false — сквозь деталь можно провалиться",
-        ],
-      },
-
-      {
-        lesson: 2,
-        title: "Исчезающая платформа",
-        where: "Script внутри детали",
-        code: `local platform = script.Parent
-
-platform.Touched:Connect(function()
-	platform.CanTouch = false     -- чтобы не срабатывало много раз
-
-	platform.Transparency = 0.5
-	task.wait(1)                  -- время до исчезновения
-
-	platform.Transparency = 1
-	platform.CanCollide = false
-	task.wait(3)                  -- время до возвращения
-
-	platform.Transparency = 0
-	platform.CanCollide = true
-	platform.CanTouch = true
-end)`,
-        params: [
-          "task.wait(1) — через сколько секунд платформа пропадёт",
-          "task.wait(3) — через сколько вернётся",
-        ],
-      },
-
-      // ---------- УРОК 3. Кнопка управляет другим объектом ----------
-      {
-        lesson: 3,
-        title: "Кнопка убирает мост",
-        where: "Script внутри кнопки. Мост назови Bridge",
-        code: `local button = script.Parent
-local bridge = workspace.Bridge
-
-button.Touched:Connect(function()
-	bridge.CanCollide = false
-	bridge.Transparency = 1
-end)`,
-        params: [
-          "workspace.Bridge — название детали, которой управляем",
-          "Переименуешь мост — поменяй название и здесь",
-        ],
-      },
-
-      {
-        lesson: 3,
-        title: "Кнопка возвращает мост",
-        where: "Script внутри второй кнопки",
-        code: `local button = script.Parent
-local bridge = workspace.Bridge
-
-button.Touched:Connect(function()
-	bridge.CanCollide = true
-	bridge.Transparency = 0
-end)`,
-        params: [
-          "Тот же скрипт, что у первой кнопки — только значения наоборот",
-          "false стало true, 1 стало 0",
-        ],
-      },
-
-      // ---------- УРОК 4. Проверка: а это игрок? ----------
-      {
-        lesson: 4,
-        title: "Опасная зона (лава)",
-        where: "Script внутри детали",
-        code: `local lava = script.Parent
-
-lava.Touched:Connect(function(hit)
-	if hit.Parent:FindFirstChild("Humanoid") then
-		hit.Parent.Humanoid.Health = 0
-	end
-end)`,
-        params: [
-          "Цвет и материал детали — лава, шипы, вода, кислота",
-          "Сам код менять не нужно",
-        ],
-      },
-
-      {
-        lesson: 4,
-        title: "Кнопка только для игрока",
-        where: "Script внутри кнопки. Мост назови Bridge",
-        code: `local button = script.Parent
-local bridge = workspace.Bridge
-
-button.Touched:Connect(function(hit)
-	if hit.Parent:FindFirstChild("Humanoid") then
-		bridge.CanCollide = false
-		bridge.Transparency = 1
-	end
-end)`,
-        params: [
-          "Теперь кнопка не сработает, если на неё упадёт деталь",
-          "Сравни со скриптом из урока 3 — добавилась одна проверка",
-        ],
-      },
-
-      // ---------- УРОК 5. Чекпоинт и финиш ----------
-      {
-        lesson: 5,
-        title: "Контрольная точка",
-        where: "Script внутри SpawnLocation (не внутри Part!)",
-        code: `local checkpoint = script.Parent
-
-checkpoint.Touched:Connect(function(hit)
-	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
-	if player then
-		player.RespawnLocation = checkpoint
-	end
-end)`,
-        params: [
-          "Код не меняем",
-          "У SpawnLocation поставь Neutral = true и Enabled = true",
-        ],
-      },
-
-      {
-        lesson: 5,
-        title: "Старт игры (кладётся один раз)",
-        where: "Script внутри САМОЙ ПЕРВОЙ SpawnLocation",
-        code: `local checkpoint = script.Parent
-local Players = game:GetService("Players")
-
-Players.PlayerAdded:Connect(function(player)
-	player.RespawnLocation = checkpoint
-end)`,
-        params: [
-          "Этот скрипт нужен только на стартовой точке",
-          "Без него игрок появляется на случайном чекпоинте",
-        ],
-      },
-
-      {
-        lesson: 5,
-        title: "Финиш — надпись ПОБЕДА",
-        where: "Script внутри финишной детали. В StarterGui нужен ScreenGui с TextLabel",
-        code: `local finish = script.Parent
-
-finish.Touched:Connect(function(hit)
-	local player = game.Players:GetPlayerFromCharacter(hit.Parent)
-	if player then
-		local text = player.PlayerGui.ScreenGui.TextLabel
-		text.Visible = true
-		text.Text = "ПОБЕДА!"
-		task.wait(3)
-		text.Visible = false
-	end
-end)`,
-        params: [
-          "Текст надписи",
-          "task.wait(3) — сколько секунд висит надпись",
-          "Названия ScreenGui и TextLabel менять нельзя — скрипт их не найдёт",
-        ],
-      },
-
-      // ---------- УРОК 6. Движение ----------
-      {
-        lesson: 6,
-        title: "Движущаяся платформа",
-        where: "Script внутри детали. Деталь должна быть Anchored",
-        code: `local TweenService = game:GetService("TweenService")
-local platform = script.Parent
-
-local goal = {}
-goal.Position = platform.Position + Vector3.new(0, 0, 20)
-
-local info = TweenInfo.new(
-	4,                        -- за сколько секунд доедет
-	Enum.EasingStyle.Linear,
-	Enum.EasingDirection.InOut,
-	-1,                       -- повторять бесконечно
-	true                      -- ехать обратно
-)
-
-TweenService:Create(platform, info, goal):Play()`,
-        params: [
-          "Vector3.new(0, 0, 20) — куда и насколько далеко ехать",
-          "Цифра 4 — за сколько секунд",
-        ],
-      },
-
-      {
-        lesson: 6,
-        title: "Лифт (движение вверх)",
-        where: "Script внутри детали. Деталь должна быть Anchored",
-        code: `local TweenService = game:GetService("TweenService")
-local platform = script.Parent
-
-local goal = {}
-goal.Position = platform.Position + Vector3.new(0, 30, 0)
-
-local info = TweenInfo.new(
-	5,                        -- за сколько секунд поднимется
-	Enum.EasingStyle.Linear,
-	Enum.EasingDirection.InOut,
-	-1,
-	true
-)
-
-TweenService:Create(platform, info, goal):Play()`,
-        params: [
-          "Тот же скрипт, что у платформы — поменяли только направление",
-          "Vector3.new(0, 30, 0) — средняя цифра это высота",
-        ],
-      },
-
-      // ---------- БОНУСНЫЕ СКРИПТЫ ----------
-      {
-        lesson: "Бонус",
-        title: "Бустер прыжка",
-        where: "Script внутри площадки",
-        code: `local platform = script.Parent
-
-local jumpPower = 150      -- сила прыжка (обычная = 50)
-local duration = 3         -- сколько секунд действует
-
-platform.Touched:Connect(function(hit)
-	local humanoid = hit.Parent:FindFirstChild("Humanoid")
-	if humanoid then
-		if humanoid:GetAttribute("Boosted") then return end
-		humanoid:SetAttribute("Boosted", true)
-
-		local normal = humanoid.JumpPower
-		humanoid.JumpPower = jumpPower
-
-		task.delay(duration, function()
-			if humanoid and humanoid.Parent then
-				humanoid.JumpPower = normal
-				humanoid:SetAttribute("Boosted", false)
-			end
-		end)
-	end
-end)`,
-        params: [
-          "jumpPower — сила прыжка",
-          "duration — сколько секунд работает",
-          "Если прыжок не меняется — у Humanoid включи UseJumpPower",
-        ],
-      },
-
-      {
-        lesson: "Бонус",
-        title: "Беговая дорожка (конвейер)",
-        where: "Script внутри длинной плоской детали, Anchored",
-        code: `local conveyor = script.Parent
-
-local SPEED = 20
-local DIRECTION = Vector3.new(-1, 0, 0)
-
-local onBelt = {}
-
-game:GetService("RunService").Heartbeat:Connect(function()
-	for character in pairs(onBelt) do
-		local root = character:FindFirstChild("HumanoidRootPart")
-		if root then
-			root.AssemblyLinearVelocity = DIRECTION * SPEED
-		end
-	end
-end)
-
-conveyor.Touched:Connect(function(hit)
-	local character = hit:FindFirstAncestorWhichIsA("Model")
-	if character and character:FindFirstChild("Humanoid") then
-		onBelt[character] = true
-	end
-end)
-
-conveyor.TouchEnded:Connect(function(hit)
-	local character = hit:FindFirstAncestorWhichIsA("Model")
-	if character then
-		onBelt[character] = nil
-	end
-end)`,
-        params: [
-          "SPEED — скорость дорожки",
-          "DIRECTION — направление: (-1,0,0), (1,0,0), (0,0,1), (0,0,-1)",
-        ],
-      },
-
-      {
-        lesson: "Бонус",
-        title: "Трамплин",
-        where: "Script внутри площадки",
-        code: `local platform = script.Parent
-local power = 100          -- сила подброса
-
-local busy = {}
-
-platform.Touched:Connect(function(hit)
-	local character = hit.Parent
-	local root = character:FindFirstChild("HumanoidRootPart")
-
-	if root and not busy[character] then
-		busy[character] = true
-
-		local push = Instance.new("BodyVelocity")
-		push.Velocity = Vector3.new(0, power, 0)
-		push.MaxForce = Vector3.new(0, math.huge, 0)
-		push.Parent = root
-
-		task.delay(0.2, function() push:Destroy() end)
-		task.delay(1, function() busy[character] = nil end)
-	end
-end)`,
-        params: [
-          "power — высота подброса",
-        ],
-      },
-    ];
-
     /* ==========================================================================
        СОСТОЯНИЕ ПРИЛОЖЕНИЯ
        ========================================================================== */
-    let currentSelectedLesson = 'all'; // 'all' или номер урока (2, 3...)
+    let currentSelectedLesson = 'all'; // 'all', число (1..8) или "Бонус"
     let searchQuery = '';
+
+    // Данные курса объявлены выше в этом же файле
+    const modulesData = (typeof MODULES !== 'undefined') ? MODULES : (window.MODULES || []);
+    const lessonsData = (typeof LESSONS !== 'undefined') ? LESSONS : (window.LESSONS || []);
+    const scriptsData = (typeof SCRIPTS !== 'undefined') ? SCRIPTS : (window.SCRIPTS || []);
 
     /* ==========================================================================
        ПОДСВЕТКА LUA СИНТАКСИСА (БЕЗ ВНЕШНИХ БИБЛИОТЕК)
        ========================================================================== */
     function highlightLua(rawCode) {
-      // Экранируем HTML символы
       const escapeHtml = (str) => {
         return str
           .replace(/&/g, '&amp;')
@@ -1223,7 +1430,6 @@ end)`,
 
       const lines = rawCode.split('\n');
       const highlightedLines = lines.map(line => {
-        // Проверка на строку с комментарием Lua
         const commentIndex = line.indexOf('--');
         if (commentIndex !== -1) {
           const beforeComment = line.substring(0, commentIndex);
@@ -1260,7 +1466,7 @@ end)`,
       });
 
       // Свойства и типы
-      const props = ['Color', 'CanCollide', 'Transparency', 'CanTouch', 'Health', 'JumpPower', 'Jump', 'CFrame', 'Position', 'Humanoid', 'HumanoidRootPart', 'RespawnLocation', 'PlayerGui', 'ScreenGui', 'TextLabel', 'Visible', 'Text', 'AssemblyLinearVelocity', 'Velocity', 'MaxForce', 'Players', 'TweenService', 'RunService', 'EasingStyle', 'Linear', 'EasingDirection', 'InOut', 'BodyVelocity', 'Play', 'Create', 'UseJumpPower'];
+      const props = ['Color', 'CanCollide', 'Transparency', 'CanTouch', 'Health', 'JumpPower', 'Jump', 'CFrame', 'Position', 'Humanoid', 'HumanoidRootPart', 'RespawnLocation', 'PlayerGui', 'ScreenGui', 'TextLabel', 'Visible', 'Text', 'AssemblyLinearVelocity', 'Velocity', 'MaxForce', 'Players', 'TweenService', 'RunService', 'EasingStyle', 'Linear', 'EasingDirection', 'InOut', 'BodyVelocity', 'Play', 'Create', 'UseJumpPower', 'Name', 'Value'];
       props.forEach(pr => {
         const regex = new RegExp(`\\b(${pr})\\b`, 'g');
         escaped = escaped.replace(regex, '<span class="lua-prop">$1</span>');
@@ -1274,12 +1480,10 @@ end)`,
 
     /* ==========================================================================
        УНИВЕРСАЛЬНОЕ КОПИРОВАНИЕ В БУФЕР ОБМЕНА
-       (navigator.clipboard + надежный fallback через textarea)
        ========================================================================== */
     async function copyToClipboard(text, buttonElement) {
       let copied = false;
 
-      // 1. Попытка через современный Clipboard API
       if (navigator.clipboard && window.isSecureContext) {
         try {
           await navigator.clipboard.writeText(text);
@@ -1289,7 +1493,6 @@ end)`,
         }
       }
 
-      // 2. Резервный способ (fallback) для старых браузеров или не-HTTPS
       if (!copied) {
         try {
           const textArea = document.createElement('textarea');
@@ -1307,7 +1510,6 @@ end)`,
         }
       }
 
-      // 3. Визуальный отклик кнопки: зеленеет на 2 секунды с текстом "Скопировано!"
       if (buttonElement) {
         const originalHtml = buttonElement.innerHTML;
         buttonElement.classList.add('copied');
@@ -1319,11 +1521,9 @@ end)`,
         }, 2000);
       }
 
-      // Всплывающий тост
       showToast();
     }
 
-    /* Всплывающий тост */
     function showToast() {
       const toast = document.getElementById('toast');
       toast.classList.add('show');
@@ -1333,129 +1533,224 @@ end)`,
     }
 
     /* ==========================================================================
-       ОТРИСОВКА СПИСКА УРОКОВ (САЙДБАР)
+       ОТРИСОВКА СПИСКА УРОКОВ С ГРУППИРОВКОЙ ПО МОДУЛЯМ (САЙДБАР)
        ========================================================================== */
     function renderLessonsNav() {
       const navContainer = document.getElementById('lessonsNav');
       navContainer.innerHTML = '';
 
-      document.getElementById('totalLessonsBadge').textContent = `${LESSONS.length} тем`;
+      const totalLessonsCount = lessonsData.length;
+      document.getElementById('totalLessonsBadge').textContent = `${totalLessonsCount} уроков`;
 
-      // Функция выбора урока с прокруткой в начало страницы
+      // Функция выбора урока с прокруткой в самое начало страницы
       function selectLesson(lesson) {
         currentSelectedLesson = lesson;
-        // Очищаем поиск при выборе урока, чтобы сразу видеть скрипты этого урока
         if (searchInput && searchQuery) {
           searchInput.value = '';
           searchQuery = '';
         }
         renderLessonsNav();
-        renderCards();
-        // Перемещаем пользователя в самое начало страницы
+        renderView();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      // Экспортируем глобально, чтобы работала кнопка перехода из пустой карточки урока 1
       window.selectLesson = selectLesson;
 
-      // Кнопка "Все уроки"
+      // 1. Кнопка "Все уроки"
       const allBtn = document.createElement('button');
       allBtn.className = `lesson-btn ${currentSelectedLesson === 'all' ? 'active' : ''}`;
       allBtn.innerHTML = `
         <span>📚 Все уроки</span>
-        <span class="lesson-count">${SCRIPTS.length}</span>
+        <span class="lesson-count">${scriptsData.length} скр.</span>
       `;
       allBtn.onclick = () => selectLesson('all');
       navContainer.appendChild(allBtn);
 
-      // Кнопки для каждого отдельного урока из LESSONS
-      LESSONS.forEach(lessonItem => {
-        const count = SCRIPTS.filter(s => s.lesson === lessonItem.id).length;
-        const btn = document.createElement('button');
-        btn.className = `lesson-btn ${currentSelectedLesson === lessonItem.id ? 'active' : ''}`;
-        btn.innerHTML = `
-          <span>${escapeHtml(lessonItem.title)}</span>
-          <span class="lesson-count">${count}</span>
-        `;
-        btn.onclick = () => selectLesson(lessonItem.id);
-        navContainer.appendChild(btn);
+      // 2. Группировка уроков по модулям из MODULES
+      modulesData.forEach(moduleItem => {
+        const groupEl = document.createElement('div');
+        groupEl.className = 'module-group';
+
+        const headingEl = document.createElement('div');
+        headingEl.className = 'module-heading';
+        headingEl.textContent = moduleItem.title;
+        groupEl.appendChild(headingEl);
+
+        const listEl = document.createElement('div');
+        listEl.className = 'module-lessons-list';
+
+        // Уроки, принадлежащие этому модулю
+        const moduleLessons = lessonsData.filter(l => l.module === moduleItem.id);
+        moduleLessons.forEach(lessonItem => {
+          const scriptsCount = scriptsData.filter(s => s.lesson === lessonItem.id).length;
+          const btn = document.createElement('button');
+          btn.className = `lesson-btn ${currentSelectedLesson === lessonItem.id ? 'active' : ''}`;
+
+          const badgeText = scriptsCount > 0 ? `${scriptsCount}` : 'Теория';
+          const badgeClass = scriptsCount > 0 ? 'lesson-count' : 'lesson-count theory-badge';
+
+          btn.innerHTML = `
+            <span>${escapeHtml(lessonItem.title)}</span>
+            <span class="${badgeClass}">${badgeText}</span>
+          `;
+          btn.onclick = () => selectLesson(lessonItem.id);
+          listEl.appendChild(btn);
+        });
+
+        groupEl.appendChild(listEl);
+        navContainer.appendChild(groupEl);
       });
+
+      // 3. Бонусная секция
+      const bonusScripts = scriptsData.filter(s => s.lesson === 'Бонус');
+      if (bonusScripts.length > 0) {
+        const bonusGroup = document.createElement('div');
+        bonusGroup.className = 'module-group';
+
+        const bonusHeading = document.createElement('div');
+        bonusHeading.className = 'module-heading';
+        bonusHeading.textContent = '⭐ Дополнительно';
+        bonusGroup.appendChild(bonusHeading);
+
+        const bonusBtn = document.createElement('button');
+        bonusBtn.className = `lesson-btn ${currentSelectedLesson === 'Бонус' ? 'active' : ''}`;
+        bonusBtn.innerHTML = `
+          <span>⭐ Бонусные скрипты</span>
+          <span class="lesson-count">${bonusScripts.length}</span>
+        `;
+        bonusBtn.onclick = () => selectLesson('Бонус');
+        bonusGroup.appendChild(bonusBtn);
+
+        navContainer.appendChild(bonusGroup);
+      }
     }
 
     /* ==========================================================================
-       ОТРИСОВКА КАРТОЧЕК СКРИПТОВ
+       ОТРИСОВКА КОНТЕНТА: ТЕОРИЯ + СКРИПТЫ
        ========================================================================== */
-    function renderCards() {
-      const container = document.getElementById('cardsList');
+    function renderView() {
+      const theoryContainer = document.getElementById('theoryContainer');
+      const cardsContainer = document.getElementById('cardsList');
       const headerTitle = document.getElementById('currentLessonHeader');
       const counterBadge = document.getElementById('scriptsCountBadge');
 
-      // Заголовок текущего раздела
-      if (currentSelectedLesson !== 'all') {
-        const activeLesson = LESSONS.find(l => l.id === currentSelectedLesson);
-        headerTitle.textContent = activeLesson ? activeLesson.title : `Урок ${currentSelectedLesson}`;
-      } else {
-        headerTitle.textContent = `Все скрипты курса`;
+      theoryContainer.innerHTML = '';
+      cardsContainer.innerHTML = '';
+
+      // Находим текущий выбранный урок
+      let currentLessonObj = null;
+      if (currentSelectedLesson !== 'all' && currentSelectedLesson !== 'Бонус') {
+        currentLessonObj = lessonsData.find(l => l.id === currentSelectedLesson);
       }
 
-      // Фильтрация по уроку
-      let filtered = SCRIPTS;
-      if (currentSelectedLesson !== 'all') {
-        filtered = filtered.filter(s => s.lesson === currentSelectedLesson);
+      // Устанавливаем заголовок страницы
+      if (searchQuery.trim() !== '') {
+        headerTitle.textContent = `Поиск: "${searchQuery}"`;
+      } else if (currentSelectedLesson === 'all') {
+        headerTitle.textContent = `Все уроки курса`;
+      } else if (currentSelectedLesson === 'Бонус') {
+        headerTitle.textContent = `Бонусные скрипты`;
+      } else if (currentLessonObj) {
+        headerTitle.textContent = currentLessonObj.title;
       }
 
-      // Специальная карточка для Урока 1 (где строим руками, а скриптов нет)
-      if (currentSelectedLesson === 1 && searchQuery.trim() === '') {
-        counterBadge.textContent = '0 скриптов';
-        container.innerHTML = `
-          <div class="lesson-empty-card">
-            <div style="font-size: 52px; margin-bottom: 14px;">🧱 🛠️ 🎨</div>
-            <h3 style="font-size: var(--fs-title); font-weight: 800; margin-bottom: 12px; color: var(--text);">Урок 1. Знакомство со Studio</h3>
-            <p style="font-size: var(--fs-base); color: var(--text-muted); line-height: 1.6; max-width: 620px; margin: 0 auto;">
-              В этом уроке <strong>скриптов нет</strong>: строим руками, изучаем базовые инструменты (<span class="param-code-tag">Select</span>, <span class="param-code-tag">Move</span>, <span class="param-code-tag">Scale</span>, <span class="param-code-tag">Rotate</span>), свойства деталей (<span class="param-code-tag">Color</span>, <span class="param-code-tag">Material</span>, <span class="param-code-tag">Anchored</span>) и окно <span class="param-code-tag">Explorer</span>.
-            </p>
-            <div>
-              <button class="lesson-next-btn" onclick="selectLesson(2)">
-                Перейти к Уроку 2 (Первый скрипт) ➡️
-              </button>
+      // 1. ОТРИСОВКА ТЕОРИИ (lesson.theory)
+      // Показываем теорию, если выбран конкретный урок и нет активного поиска
+      if (currentLessonObj && currentLessonObj.theory && currentLessonObj.theory.length > 0 && searchQuery.trim() === '') {
+        const theoryCard = document.createElement('div');
+        theoryCard.className = 'theory-card';
+
+        let theoryBlocksHtml = '';
+        currentLessonObj.theory.forEach(item => {
+          let blockContent = '';
+
+          // { h, text } — заголовок и абзац
+          if (item.text) {
+            blockContent += `<p class="theory-block-text">${formatTheoryText(item.text)}</p>`;
+          }
+
+          // { h, list } — заголовок и маркированный список
+          if (item.list && Array.isArray(item.list)) {
+            blockContent += `<ul class="theory-block-list">`;
+            item.list.forEach(li => {
+              blockContent += `
+                <li>
+                  <span class="theory-bullet">•</span>
+                  <span>${formatTheoryListItem(li)}</span>
+                </li>
+              `;
+            });
+            blockContent += `</ul>`;
+          }
+
+          theoryBlocksHtml += `
+            <div class="theory-block">
+              <h4 class="theory-block-title">${escapeHtml(item.h)}</h4>
+              ${blockContent}
             </div>
+          `;
+        });
+
+        theoryCard.innerHTML = `
+          <div class="theory-card-header">
+            <div class="theory-icon-box">📖</div>
+            <h3 class="theory-card-title">Теория урока</h3>
+          </div>
+          <div class="theory-card-body">
+            ${theoryBlocksHtml}
           </div>
         `;
-        return;
+
+        theoryContainer.appendChild(theoryCard);
       }
 
-      // Фильтрация по поисковому запросу
+      // 2. ОТРИСОВКА СКРИПТОВ
+      let filteredScripts = scriptsData;
+
+      if (currentSelectedLesson !== 'all') {
+        filteredScripts = filteredScripts.filter(s => s.lesson === currentSelectedLesson);
+      }
+
+      // Фильтрация поиска (ищет по скриптам и по теории)
       if (searchQuery.trim() !== '') {
         const query = searchQuery.toLowerCase().trim();
-        filtered = filtered.filter(s => 
+        filteredScripts = scriptsData.filter(s => 
           s.title.toLowerCase().includes(query) ||
           s.where.toLowerCase().includes(query) ||
           s.code.toLowerCase().includes(query) ||
           s.params.some(p => p.toLowerCase().includes(query))
         );
-        headerTitle.textContent = `Результаты поиска: "${searchQuery}"`;
       }
 
-      counterBadge.textContent = `${filtered.length} ${pluralizeScripts(filtered.length)}`;
+      // Обновление бейджа счетчика
+      if (currentLessonObj && filteredScripts.length === 0 && searchQuery.trim() === '') {
+        counterBadge.textContent = 'Только теория';
+      } else {
+        counterBadge.textContent = `${filteredScripts.length} ${pluralizeScripts(filteredScripts.length)}`;
+      }
 
-      container.innerHTML = '';
+      // 3. ЕСЛИ У УРОКА НЕТ СКРИПТОВ (УРОКИ 1 И 7) — только теория
+      if (currentLessonObj && filteredScripts.length === 0 && searchQuery.trim() === '') {
+        return;
+      }
 
-      if (filtered.length === 0) {
-        container.innerHTML = `
+      // Пустой результат поиска
+      if (filteredScripts.length === 0) {
+        cardsContainer.innerHTML = `
           <div class="no-results">
             <div class="no-results-icon">🔎</div>
             <div class="no-results-text">Скриптов не найдено</div>
-            <p style="color: var(--text-muted); margin-top: 8px;">Попробуйте выбрать другой урок или очистить поиск.</p>
+            <p style="color: var(--text-muted); margin-top: 8px;">Попробуйте выбрать другой урок или изменить поисковый запрос.</p>
           </div>
         `;
         return;
       }
 
-      filtered.forEach((scriptItem, index) => {
+      // Карточки скриптов
+      filteredScripts.forEach((scriptItem, index) => {
         const card = document.createElement('article');
         card.className = 'script-card';
 
-        // Генерация параметров "Что можно менять"
         const paramsHtml = scriptItem.params.map(param => {
           return `
             <li class="param-item">
@@ -1465,16 +1760,13 @@ end)`,
           `;
         }).join('');
 
-        // Подсветка кода
         const highlightedHtml = highlightLua(scriptItem.code);
 
-        // Бейдж урока
         const isBonus = scriptItem.lesson === 'Бонус';
         const tagText = isBonus ? '⭐ Бонус' : `Урок ${scriptItem.lesson}`;
         const tagStyle = isBonus ? 'style="background: #fef3c7; color: #b45309;"' : '';
 
         card.innerHTML = `
-          <!-- Верхняя часть: Название и Кнопка Копирования -->
           <div class="card-top">
             <div class="card-title-group">
               <span class="card-lesson-tag" ${tagStyle}>${tagText}</span>
@@ -1485,7 +1777,6 @@ end)`,
             </button>
           </div>
 
-          <!-- Строка "Куда вставить" -->
           <div class="where-box">
             <strong>Куда вставить:</strong>
             <span class="where-badge">
@@ -1494,7 +1785,6 @@ end)`,
             </span>
           </div>
 
-          <!-- Блок с моноширинным кодом -->
           <div class="code-container">
             <div class="code-header-bar">
               <div class="code-dots">
@@ -1507,7 +1797,6 @@ end)`,
             <pre class="code-block"><code>${highlightedHtml}</code></pre>
           </div>
 
-          <!-- Блок "Что можно менять" -->
           <div class="params-container">
             <div class="params-title">
               <span>⚙️</span>
@@ -1519,20 +1808,34 @@ end)`,
           </div>
         `;
 
-        // Обработчик клика по кнопке копирования
         const copyBtn = card.querySelector('.copy-button');
         copyBtn.addEventListener('click', () => {
           copyToClipboard(scriptItem.code, copyBtn);
         });
 
-        container.appendChild(card);
+        cardsContainer.appendChild(card);
       });
     }
 
-    // Подсветка кавычек и кода внутри пояснений к параметрам
+    // Подсветка кода и ключевых слов в параметрах
     function formatParamText(text) {
       const escaped = escapeHtml(text);
       return escaped.replace(/(".*?"|[a-zA-Z0-9_\.]+\(.*?\)|[a-zA-Z0-9_]+\.[a-zA-Z0-9_]+)/g, '<span class="param-code-tag">$1</span>');
+    }
+
+    // Оформление элементов списков теории (выделение терминов перед тире)
+    function formatTheoryListItem(liText) {
+      const parts = String(liText).split(' — ');
+      if (parts.length > 1) {
+        return `<strong class="theory-term">${escapeHtml(parts[0])}</strong> — ${formatTheoryText(parts.slice(1).join(' — '))}`;
+      }
+      return formatTheoryText(liText);
+    }
+
+    // Подсветка ключевых понятий в тексте теории
+    function formatTheoryText(text) {
+      const escaped = escapeHtml(text);
+      return escaped.replace(/(script\.Parent|workspace\.[a-zA-Z0-9_]+|Touched|CanTouch|CanCollide|Transparency|Humanoid|Color3\.fromRGB|TweenService|Vector3\.new|TweenInfo|Anchored|PrimaryPart|BillboardGui|ServerStorage|leaderstats|IntValue|Folder|Destroy|PlayerAdded|Ctrl \+ G|RespawnLocation|SpawnLocation)/g, '<span class="param-code-tag">$1</span>');
     }
 
     function escapeHtml(str) {
@@ -1553,50 +1856,12 @@ end)`,
     }
 
     /* ==========================================================================
-       РЕЖИМ ПРОЕКТОРА
-       Увеличивает весь текст в 1.5 раза для показа с проектора на задние парты
-       ========================================================================== */
-    const projectorBtn = document.getElementById('projectorToggle');
-    let isProjectorMode = false;
-
-    // Восстановление настройки из localStorage при наличии
-    try {
-      if (localStorage.getItem('roblox_projector_mode') === 'true') {
-        enableProjectorMode(true);
-      }
-    } catch(e) {}
-
-    projectorBtn.addEventListener('click', () => {
-      enableProjectorMode(!isProjectorMode);
-    });
-
-    function enableProjectorMode(enable) {
-      isProjectorMode = enable;
-      const htmlEl = document.documentElement;
-      const toggleText = projectorBtn.querySelector('.toggle-text');
-
-      if (isProjectorMode) {
-        htmlEl.classList.add('projector-mode');
-        projectorBtn.classList.add('active');
-        toggleText.textContent = 'Режим проектора: Вкл ✨';
-      } else {
-        htmlEl.classList.remove('projector-mode');
-        projectorBtn.classList.remove('active');
-        toggleText.textContent = 'Режим проектора: Выкл';
-      }
-
-      try {
-        localStorage.setItem('roblox_projector_mode', isProjectorMode ? 'true' : 'false');
-      } catch(e) {}
-    }
-
-    /* ==========================================================================
        ПОИСК
        ========================================================================== */
     const searchInput = document.getElementById('searchInput');
     searchInput.addEventListener('input', (e) => {
       searchQuery = e.target.value;
-      renderCards();
+      renderView();
     });
 
     /* ==========================================================================
@@ -1617,10 +1882,27 @@ end)`,
     });
 
     /* ==========================================================================
+       РЕЖИМ ПРОЕКТОРА (запоминается в браузере)
+       ========================================================================== */
+    const projectorBtn = document.getElementById('projectorBtn');
+
+    function setProjector(on) {
+      document.body.classList.toggle('projector', on);
+      projectorBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      try { localStorage.setItem('projectorMode', on ? '1' : '0'); } catch (e) {}
+    }
+
+    projectorBtn.addEventListener('click', () => {
+      setProjector(!document.body.classList.contains('projector'));
+    });
+
+    try { if (localStorage.getItem('projectorMode') === '1') setProjector(true); } catch (e) {}
+
+    /* ==========================================================================
        ИНИЦИАЛИЗАЦИЯ
        ========================================================================== */
     renderLessonsNav();
-    renderCards();
+    renderView();
   </script>
 </body>
 </html>

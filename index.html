@@ -137,6 +137,63 @@ const LESSONS = [
       { h: "Монеты разной ценности", text: "Скрипт один и тот же, меняется только число COIN_VALUE и оформление. Правило баланса: чем ценнее монета, тем труднее её достать." },
     ],
   },
+  {
+    id: 9, module: 2, title: "Урок 9. Уровень и покупка",
+    theory: [
+      { h: "Второе значение на табло", text: "В папку leaderstats можно положить сколько угодно значений. Добавляем «Уровень» — он будет показывать, насколько прокачан игрок. Начинаем с 1, а не с 0." },
+      { h: "Кнопка-кликер", text: "ClickDetector ловит клик мышкой по детали. Каждый клик даёт столько монет, какой у игрока уровень: 1-й уровень — 1 монета, 3-й — 3 монеты." },
+      { h: "ProximityPrompt", text: "Подсказка «Нажми E», которая появляется, когда игрок подходит к детали. Событие Triggered срабатывает, когда игрок нажал кнопку." },
+      { h: "Логика покупки", list: [
+        "Считаем цену",
+        "Если монет хватает — списываем монеты и повышаем уровень",
+        "Если не хватает — показываем, сколько монет ещё нужно",
+      ] },
+      { h: "Цена растёт с уровнем", text: "Цена = уровень × 100. На 1-м уровне 100 монет, на 2-м 200, на 3-м 300. Так каждая следующая покупка дороже предыдущей." },
+    ],
+  },
+  {
+    id: 10, module: 2, title: "Урок 10. Дроппер и лента",
+    theory: [
+      { h: "Сердце любого тайкуна", list: [
+        "Дроппер — каждые несколько секунд выпускает кубик",
+        "Лента — везёт кубик вперёд",
+        "Коллектор — ловит кубик и превращает его в монеты",
+      ] },
+      { h: "Как устроена лента", text: "Лента сама стоит на месте, но толкает всё, что на ней лежит. Для этого задаём ей скорость поверхности — AssemblyLinearVelocity." },
+      { h: "LookVector", text: "Направление, куда «смотрит» передняя грань детали. Лента толкает кубики именно туда. Если кубики едут не в ту сторону — поверни ленту на 180°." },
+      { h: "Цикл while", text: "while true do ... end повторяет код бесконечно. Внутри обязательно должна быть пауза task.wait — иначе игра зависнет." },
+      { h: "Как собрать на карте", code: `Workspace
+└─ Tycoon (Model)
+   ├─ Dropper (Part, Anchored)   — висит над началом ленты
+   │   └─ Script
+   ├─ Belt (Part, Anchored)      — длинная плоская деталь
+   │   └─ Script
+   └─ Collector (Part, Anchored) — стоит в конце ленты
+       └─ Script` },
+      { h: "Уровень снова пригодился", text: "Коллектор даёт за кубик столько монет, какой у игрока уровень. Значит, покупка уровня из урока 9 теперь ускоряет весь тайкун." },
+    ],
+  },
+  {
+    id: 11, module: 2, title: "Урок 11. Покупаем второй дроппер",
+    theory: [
+      { h: "Склад и витрина", text: "Всё, что лежит в ServerStorage, игрок не видит, и скрипты там не работают. Как только кнопка переносит предмет в Workspace — он появляется, и его скрипт сам запускается." },
+      { h: "Как подготовить дроппер", list: [
+        "Скопируй первый дроппер (Ctrl + D) вместе со скриптом",
+        "Назови копию Dropper2 и поставь чуть дальше над лентой",
+        "Перетащи Dropper2 в ServerStorage",
+      ] },
+      { h: "Как собрать на карте", code: `ServerStorage
+└─ Dropper2 (Part, Anchored)
+    └─ Script        — тот же скрипт дроппера
+
+Workspace
+└─ Tycoon (Model)
+   └─ BuyDropper (Part, Anchored)
+       ├─ ProximityPrompt
+       └─ Script` },
+      { h: "Кнопка исчезает", text: "После покупки кнопка удаляет сама себя. Так один и тот же дроппер нельзя купить дважды." },
+    ],
+  },
 ];
 
 const SCRIPTS = [
@@ -387,6 +444,149 @@ end)`,
     params: [
       "COIN_VALUE — сколько даёт монета: 1 обычная, 5 серебряная, 10 золотая",
       "«Монеты» — то же название, что в скрипте табло",
+    ],
+  },
+
+  // ---------- УРОК 9 ----------
+  {
+    lesson: 9, title: "Табло с уровнем", where: "Script в ServerScriptService — один раз на всю игру (заменяет табло из урока 8)",
+    code: `local Players = game:GetService("Players")
+
+Players.PlayerAdded:Connect(function(player)
+    local stats = Instance.new("Folder")
+    stats.Name = "leaderstats"   -- имя менять нельзя!
+    stats.Parent = player
+
+    local coins = Instance.new("IntValue")
+    coins.Name = "Монеты"        -- название твоей валюты
+    coins.Parent = stats
+    coins.Value = 0
+
+    local lvl = Instance.new("IntValue")
+    lvl.Name = "Уровень"
+    lvl.Parent = stats
+    lvl.Value = 1
+end)`,
+    params: [
+      "«Уровень» — можно назвать «Ранг», «Сила», «Этаж»",
+      "lvl.Value = 1 — с какого уровня начинает игрок",
+    ],
+  },
+  {
+    lesson: 9, title: "Кнопка-кликер", where: "Script внутри детали. Внутри этой же детали нужен ClickDetector",
+    code: `local button = script.Parent
+
+button.ClickDetector.MouseClick:Connect(function(player)
+    if player then
+        local coins = player.leaderstats["Монеты"]
+        local lvl = player.leaderstats["Уровень"]
+        coins.Value = coins.Value + lvl.Value
+    end
+end)`,
+    params: [
+      "coins.Value + lvl.Value — сколько даёт клик. Попробуй lvl.Value * 2",
+    ],
+  },
+  {
+    lesson: 9, title: "Покупка уровня", where: "Script внутри детали. Внутри этой же детали нужен ProximityPrompt",
+    code: `local button = script.Parent
+
+button.ProximityPrompt.Triggered:Connect(function(player)
+    if player then
+        local coins = player.leaderstats["Монеты"]
+        local lvl = player.leaderstats["Уровень"]
+
+        local cost = lvl.Value * 100
+
+        if coins.Value >= cost then
+            coins.Value = coins.Value - cost
+            lvl.Value = lvl.Value + 1
+        else
+            local msg = Instance.new("Message")
+            local neededCoins = cost - coins.Value
+            msg.Text = "Не хватает " .. tostring(neededCoins) .. " монет"
+            msg.Parent = player.PlayerGui
+
+            task.delay(2, function()
+                if msg then
+                    msg:Destroy()
+                end
+            end)
+        end
+    end
+end)`,
+    params: [
+      "100 в строке cost — во сколько раз дорожает уровень",
+      "task.delay(2, ...) — сколько секунд висит надпись",
+      "В Lua текст склеивается через .. (две точки), а не через +",
+    ],
+  },
+
+  // ---------- УРОК 10 ----------
+  {
+    lesson: 10, title: "Лента", where: "Script внутри длинной плоской детали. Деталь должна быть Anchored",
+    code: `local belt = script.Parent
+belt.AssemblyLinearVelocity = belt.CFrame.LookVector * 8`,
+    params: [
+      "8 — скорость ленты",
+      "Кубики едут не туда — поверни ленту инструментом Rotate на 180°",
+    ],
+  },
+  {
+    lesson: 10, title: "Дроппер", where: "Script внутри детали над началом ленты. Деталь должна быть Anchored",
+    code: `local dropper = script.Parent
+
+while true do
+    local block = Instance.new("Part")
+    block.Name = "Drop"
+    block.Size = Vector3.new(1, 1, 1)
+    block.Position = dropper.Position - Vector3.new(0, 2, 0)
+    block.Parent = workspace
+    task.wait(2)
+end`,
+    params: [
+      "task.wait(2) — как часто падают кубики",
+      "Vector3.new(1, 1, 1) — размер кубика",
+      'Name = "Drop" не меняй — по этому имени коллектор узнаёт кубик',
+    ],
+  },
+  {
+    lesson: 10, title: "Коллектор", where: "Script внутри детали в конце ленты. Деталь должна быть Anchored",
+    code: `local collector = script.Parent
+
+collector.Touched:Connect(function(hit)
+    if hit.Name == "Drop" then
+        hit:Destroy()
+        local player = game.Players:GetPlayers()[1]
+        local coins = player.leaderstats["Монеты"]
+        local lvl = player.leaderstats["Уровень"]
+        coins.Value = coins.Value + lvl.Value
+    end
+end)`,
+    params: [
+      "coins.Value + lvl.Value — сколько стоит кубик. Попробуй lvl.Value * 5",
+      "GetPlayers()[1] — первый игрок на сервере. Для игры одному этого хватает",
+    ],
+  },
+
+  // ---------- УРОК 11 ----------
+  {
+    lesson: 11, title: "Кнопка покупки дроппера", where: "Script внутри кнопки. Внутри кнопки нужен ProximityPrompt, в ServerStorage — Dropper2",
+    code: `local button = script.Parent
+local cost = 50
+
+button.ProximityPrompt.Triggered:Connect(function(player)
+    local coins = player.leaderstats["Монеты"]
+    if coins.Value >= cost then
+        coins.Value = coins.Value - cost
+        game.ServerStorage.Dropper2.Parent = workspace.Tycoon
+        button:Destroy()
+    end
+end)`,
+    params: [
+      "cost — цена дроппера",
+      "Dropper2 — имя предмета на складе. Так же можно покупать ленту, стену или декор",
+      "Для третьей покупки скопируй кнопку и поменяй имя предмета и цену",
     ],
   },
 
@@ -951,6 +1151,19 @@ if (typeof window !== 'undefined') {
       color: #111111;
     }
 
+    .theory-block-code {
+      background: #1e1e2e;
+      color: #e2e8f0;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85em;
+      line-height: 1.5;
+      padding: 12px 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin-top: 4px;
+      border: 1px solid #2d3142;
+    }
+
     /* ==========================================================================
        КАРТОЧКА СКРИПТА
        ========================================================================== */
@@ -1409,7 +1622,7 @@ if (typeof window !== 'undefined') {
     /* ==========================================================================
        СОСТОЯНИЕ ПРИЛОЖЕНИЯ
        ========================================================================== */
-    let currentSelectedLesson = 'all'; // 'all', число (1..8) или "Бонус"
+    let currentSelectedLesson = 'all'; // 'all', число (1..11) или "Бонус"
     let searchQuery = '';
 
     // Данные курса объявлены выше в этом же файле
@@ -1459,14 +1672,14 @@ if (typeof window !== 'undefined') {
       });
 
       // Встроенные объекты и функции Roblox
-      const builtins = ['script', 'Parent', 'workspace', 'game', 'task', 'wait', 'delay', 'BrickColor', 'Color3', 'Vector3', 'FindFirstChild', 'FindFirstAncestorWhichIsA', 'Connect', 'Touched', 'TouchEnded', 'GetService', 'GetPlayerFromCharacter', 'PlayerAdded', 'TweenInfo', 'Enum', 'Instance', 'Destroy', 'new', 'fromRGB', 'GetAttribute', 'SetAttribute', 'math', 'pairs'];
+      const builtins = ['script', 'Parent', 'workspace', 'game', 'task', 'wait', 'delay', 'BrickColor', 'Color3', 'Vector3', 'FindFirstChild', 'FindFirstAncestorWhichIsA', 'Connect', 'Touched', 'TouchEnded', 'GetService', 'GetPlayerFromCharacter', 'PlayerAdded', 'TweenInfo', 'Enum', 'Instance', 'Destroy', 'new', 'fromRGB', 'GetAttribute', 'SetAttribute', 'math', 'pairs', 'tostring', 'GetPlayers'];
       builtins.forEach(bi => {
         const regex = new RegExp(`\\b(${bi})\\b`, 'g');
         escaped = escaped.replace(regex, '<span class="lua-builtin">$1</span>');
       });
 
       // Свойства и типы
-      const props = ['Color', 'CanCollide', 'Transparency', 'CanTouch', 'Health', 'JumpPower', 'Jump', 'CFrame', 'Position', 'Humanoid', 'HumanoidRootPart', 'RespawnLocation', 'PlayerGui', 'ScreenGui', 'TextLabel', 'Visible', 'Text', 'AssemblyLinearVelocity', 'Velocity', 'MaxForce', 'Players', 'TweenService', 'RunService', 'EasingStyle', 'Linear', 'EasingDirection', 'InOut', 'BodyVelocity', 'Play', 'Create', 'UseJumpPower', 'Name', 'Value'];
+      const props = ['Color', 'CanCollide', 'Transparency', 'CanTouch', 'Health', 'JumpPower', 'Jump', 'CFrame', 'Position', 'Humanoid', 'HumanoidRootPart', 'RespawnLocation', 'PlayerGui', 'ScreenGui', 'TextLabel', 'Visible', 'Text', 'AssemblyLinearVelocity', 'Velocity', 'MaxForce', 'Players', 'TweenService', 'RunService', 'EasingStyle', 'Linear', 'EasingDirection', 'InOut', 'BodyVelocity', 'Play', 'Create', 'UseJumpPower', 'Name', 'Value', 'ClickDetector', 'MouseClick', 'ProximityPrompt', 'Triggered', 'LookVector', 'ServerStorage', 'Size', 'Message'];
       props.forEach(pr => {
         const regex = new RegExp(`\\b(${pr})\\b`, 'g');
         escaped = escaped.replace(regex, '<span class="lua-prop">$1</span>');
@@ -1683,6 +1896,11 @@ if (typeof window !== 'undefined') {
             blockContent += `</ul>`;
           }
 
+          // { h, code } — заголовок и блок схемы / дерева / кода
+          if (item.code) {
+            blockContent += `<pre class="theory-block-code"><code>${escapeHtml(item.code)}</code></pre>`;
+          }
+
           theoryBlocksHtml += `
             <div class="theory-block">
               <h4 class="theory-block-title">${escapeHtml(item.h)}</h4>
@@ -1835,7 +2053,7 @@ if (typeof window !== 'undefined') {
     // Подсветка ключевых понятий в тексте теории
     function formatTheoryText(text) {
       const escaped = escapeHtml(text);
-      return escaped.replace(/(script\.Parent|workspace\.[a-zA-Z0-9_]+|Touched|CanTouch|CanCollide|Transparency|Humanoid|Color3\.fromRGB|TweenService|Vector3\.new|TweenInfo|Anchored|PrimaryPart|BillboardGui|ServerStorage|leaderstats|IntValue|Folder|Destroy|PlayerAdded|Ctrl \+ G|RespawnLocation|SpawnLocation)/g, '<span class="param-code-tag">$1</span>');
+      return escaped.replace(/(script\.Parent|workspace\.[a-zA-Z0-9_]+|Touched|CanTouch|CanCollide|Transparency|Humanoid|Color3\.fromRGB|TweenService|Vector3\.new|TweenInfo|Anchored|PrimaryPart|BillboardGui|ServerStorage|leaderstats|IntValue|Folder|Destroy|PlayerAdded|Ctrl \+ G|Ctrl \+ D|RespawnLocation|SpawnLocation|ClickDetector|ProximityPrompt|Triggered|MouseClick|AssemblyLinearVelocity|LookVector|while true do|task\.wait|task\.delay|Message)/g, '<span class="param-code-tag">$1</span>');
     }
 
     function escapeHtml(str) {

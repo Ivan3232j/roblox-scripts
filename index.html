@@ -118,7 +118,7 @@ const LESSONS = [
       { h: "Модель (Model)", text: "Несколько деталей, собранных в один объект. Модель можно двигать, копировать и прятать целиком. Собрать детали в модель: выделить их и нажать Ctrl + G." },
       { h: "PrimaryPart", text: "Главная деталь модели. По ней Roblox понимает, где находится вся модель. Без неё копия может появиться со смещением." },
       { h: "Надпись над постройкой", text: "Собирается вручную: внутрь PrimaryPart вставляется BillboardGui, внутрь него TextLabel. Включи TextScaled = true и BackgroundTransparency = 1. Высота таблички — свойство StudsOffset." },
-      { h: "Склад ServerStorage", text: "Невидимое для игрока хранилище. Готовую постройку убирают туда, а кнопка потом достаёт копию. Важно: сначала поставь здание ровно на место, и только потом убирай на склад — модель запоминает свои координаты." },
+      { h: "Склад ServerStorage", text: "Невидимое для игрока хранилище. Готовую постройку убирают туда, а кнопка потом переносит её на карту. Важно: сначала поставь здание ровно на место, и только потом убирай на склад — модель запоминает свои координаты." },
     ],
   },
   {
@@ -152,46 +152,72 @@ const LESSONS = [
     ],
   },
   {
-    id: 10, module: 2, title: "Урок 10. Дроппер и лента",
+    id: 10, module: 2, title: "Урок 10. Дроппер и его уровень",
     theory: [
       { h: "Сердце любого тайкуна", list: [
-        "Дроппер — каждые несколько секунд выпускает кубик",
+        "Дроппер — выпускает один кубик в секунду",
         "Лента — везёт кубик вперёд",
         "Коллектор — ловит кубик и превращает его в монеты",
       ] },
       { h: "Как устроена лента", text: "Лента сама стоит на месте, но толкает всё, что на ней лежит. Для этого задаём ей скорость поверхности — AssemblyLinearVelocity." },
       { h: "LookVector", text: "Направление, куда «смотрит» передняя грань детали. Лента толкает кубики именно туда. Если кубики едут не в ту сторону — поверни ленту на 180°." },
       { h: "Цикл while", text: "while true do ... end повторяет код бесконечно. Внутри обязательно должна быть пауза task.wait — иначе игра зависнет." },
-      { h: "Как собрать на карте", code: `Workspace
-└─ Tycoon (Model)
-   ├─ Dropper (Part, Anchored)   — висит над началом ленты
-   │   └─ Script
-   ├─ Belt (Part, Anchored)      — длинная плоская деталь
-   │   └─ Script
-   └─ Collector (Part, Anchored) — стоит в конце ленты
-       └─ Script` },
-      { h: "Уровень снова пригодился", text: "Коллектор даёт за кубик столько монет, какой у игрока уровень. Значит, покупка уровня из урока 9 теперь ускоряет весь тайкун." },
+      { h: "Собери линию в Explorer", code: `Workspace
+└─ Dropper (Model)
+   ├─ Dropper (Part) — висит над началом ленты
+   ├─ Belt (Part) — длинная плоская лента
+   ├─ Collector (Part) — стоит в конце ленты
+   │  ├─ LVLValue (IntValue)
+   │  └─ BillboardGui
+   │     └─ TextLabel
+   └─ BuyUpgr (Part) — кнопка рядом с лентой
+      └─ ProximityPrompt` },
+      { h: "Настрой детали", list: [
+        "На всех четырёх деталях включи Anchored. Оставь CanTouch включённым у Collector.",
+        "В Collector задай LVLValue.Value = 1. Для таблички включи TextScaled, задай BackgroundTransparency = 1 и подними BillboardGui над коллектором через StudsOffset.",
+      ] },
+      { h: "За что отвечает каждый уровень", text: "«Уровень» на табло управляет доходом за клик. LVLValue хранит уровень конкретного дроппера и определяет доход за кубик. Улучшение дроппера стоит его текущий уровень × 10 монет." },
     ],
   },
   {
-    id: 11, module: 2, title: "Урок 11. Покупаем второй дроппер",
+    id: 11, module: 2, title: "Урок 11. Покупаем дроппер и дом",
     theory: [
       { h: "Склад и витрина", text: "Всё, что лежит в ServerStorage, игрок не видит, и скрипты там не работают. Как только кнопка переносит предмет в Workspace — он появляется, и его скрипт сам запускается." },
       { h: "Как подготовить дроппер", list: [
-        "Скопируй первый дроппер (Ctrl + D) вместе со скриптом",
-        "Назови копию Dropper2 и поставь чуть дальше над лентой",
-        "Перетащи Dropper2 в ServerStorage",
+        "Выдели модель Dropper в Workspace, нажми Ctrl + D и назови копию Dropper2. Внутри останутся все детали, скрипты и отдельное значение LVLValue.",
+        "Передвинь всю копию в свободное место рядом с первой линией. Поставь модель дома Treehouse в другом свободном месте.",
+        "Перетащи Dropper2 и Treehouse в ServerStorage. Кнопки покупки оставь в Workspace.",
       ] },
-      { h: "Как собрать на карте", code: `ServerStorage
-└─ Dropper2 (Part, Anchored)
-    └─ Script        — тот же скрипт дроппера
-
+      { h: "Склад и кнопки в Explorer", code: `ServerStorage
+├─ Dropper2 (Model)
+└─ Treehouse (Model)
 Workspace
-└─ Tycoon (Model)
-   └─ BuyDropper (Part, Anchored)
-       ├─ ProximityPrompt
-       └─ Script` },
-      { h: "Кнопка исчезает", text: "После покупки кнопка удаляет сама себя. Так один и тот же дроппер нельзя купить дважды." },
+├─ Dropper (Model)
+├─ BuyDrop (Part)
+│  └─ ProximityPrompt
+└─ BuyHouse (Part)
+   └─ ProximityPrompt` },
+      { h: "Настрой подсказки", text: "Включи Anchored у кнопок. В ProximityPrompt задай ObjectText «Второй дроппер» и «Дом». Для обеих кнопок задай ActionText «Купить за 50 монет»." },
+    ],
+  },
+  {
+    id: 12, module: 2, title: "Урок 12. Супер-дроп",
+    theory: [
+      { h: "Как работает ускорение", list: [
+        "Через 5 секунд после запуска дроппера становится доступна кнопка «Супер-дроп».",
+        "После нажатия дроппер 3 секунды выпускает кубики с паузой 0,1 секунды.",
+        "Дроппер возвращается к паузе в 1 секунду. Ещё через 10 секунд кнопку можно нажать снова.",
+      ] },
+      { h: "Собери кнопку в Explorer", code: `Workspace
+└─ Dropper (Model)
+   ├─ Dropper (Part)
+   │  └─ Script
+   └─ BuySuperKarim (Part)
+      ├─ ProximityPrompt
+      ├─ OnOff (BoolValue)
+      └─ Script` },
+      { h: "Настрой свойства", text: "Поставь BuySuperKarim рядом с началом ленты и включи Anchored. У ProximityPrompt задай ObjectText «Супер-дроп», ActionText «Активировать» и выключи Enabled. У OnOff оставь Value выключенным." },
+      { h: "Зачем нужен BoolValue", text: "Это переключатель. Скрипт кнопки меняет OnOff.Value, а скрипт дроппера читает его в каждом повторе цикла и выбирает паузу." },
     ],
   },
 ];
@@ -524,16 +550,15 @@ end)`,
 
   // ---------- УРОК 10 ----------
   {
-    lesson: 10, title: "Лента", where: "Script внутри длинной плоской детали. Деталь должна быть Anchored",
+    lesson: 10, step: 1, title: "Запускаем ленту", where: "Новый Script в Workspace → Dropper (Model) → Belt",
     code: `local belt = script.Parent
 belt.AssemblyLinearVelocity = belt.CFrame.LookVector * 8`,
     params: [
-      "8 — скорость ленты",
-      "Кубики едут не туда — поверни ленту инструментом Rotate на 180°",
+      "LookVector задаёт направление, а 8 — скорость. В Play встань на ленту. Она должна везти к Collector. Если везёт обратно, поверни её на 180°.",
     ],
   },
   {
-    lesson: 10, title: "Дроппер", where: "Script внутри детали над началом ленты. Деталь должна быть Anchored",
+    lesson: 10, step: 2, title: "Выпускаем кубики", where: "Новый Script в Workspace → Dropper (Model) → Dropper (Part)",
     code: `local dropper = script.Parent
 
 while true do
@@ -542,51 +567,175 @@ while true do
     block.Size = Vector3.new(1, 1, 1)
     block.Position = dropper.Position - Vector3.new(0, 2, 0)
     block.Parent = workspace
-    task.wait(2)
+    task.wait(1)
 end`,
     params: [
-      "task.wait(2) — как часто падают кубики",
-      "Vector3.new(1, 1, 1) — размер кубика",
-      'Name = "Drop" не меняй — по этому имени коллектор узнаёт кубик',
+      "Кубик появится на 2 studs ниже детали Dropper. В Play дождись двух кубиков и проверь, что они падают на ленту и едут к коллектору.",
     ],
   },
   {
-    lesson: 10, title: "Коллектор", where: "Script внутри детали в конце ленты. Деталь должна быть Anchored",
+    lesson: 10, step: 3, title: "Меняем кубики на монеты", where: "Новый Script в Workspace → Dropper (Model) → Collector",
     code: `local collector = script.Parent
+local level = collector.LVLValue
 
 collector.Touched:Connect(function(hit)
-    if hit.Name == "Drop" then
-        hit:Destroy()
-        local player = game.Players:GetPlayers()[1]
-        local coins = player.leaderstats["Монеты"]
-        local lvl = player.leaderstats["Уровень"]
-        coins.Value = coins.Value + lvl.Value
-    end
+    if hit.Name ~= "Drop" then return end
+    hit:Destroy()
+
+    local player = game.Players:GetPlayers()[1]
+    local stats = player and player:FindFirstChild("leaderstats")
+    if not stats then return end
+
+    local coins = stats["Монеты"]
+    coins.Value = coins.Value + level.Value
 end)`,
     params: [
-      "coins.Value + lvl.Value — сколько стоит кубик. Попробуй lvl.Value * 5",
-      "GetPlayers()[1] — первый игрок на сервере. Для игры одному этого хватает",
+      "Имя Drop связывает кубик с коллектором. GetPlayers()[1] отдаёт монеты первому игроку, поэтому проверяй эту версию в одиночном Play.",
+      "Дождись, когда кубик коснётся Collector. Кубик исчезнет, а «Монеты» на табло вырастут на 1.",
+    ],
+  },
+  {
+    lesson: 10, step: 4, title: "Показываем уровень над лентой", where: "Второй Script в Collector. Назови его ShowLevel",
+    code: `local collector = script.Parent
+local level = collector.LVLValue
+local label = collector.BillboardGui.TextLabel
+
+local function showLevel()
+    label.Text = "LVL " .. level.Value
+end
+
+showLevel()
+level:GetPropertyChangedSignal("Value"):Connect(showLevel)`,
+    params: [
+      "showLevel() рисует надпись при запуске. Сигнал Value запускает ту же функцию при изменении уровня.",
+      "В Play найди над коллектором LVL 1.",
+    ],
+  },
+  {
+    lesson: 10, step: 5, title: "Считаем и показываем цену", where: "Новый Script в Workspace → Dropper (Model) → BuyUpgr",
+    code: `local button = script.Parent
+local prompt = button.ProximityPrompt
+local level = button.Parent.Collector.LVLValue
+
+local function showPrice()
+    local price = level.Value * 10
+    prompt.ActionText = "Купить за " .. price .. " монет"
+end
+
+prompt.ObjectText = "Уровень +1"
+showPrice()`,
+    params: [
+      "button.Parent — модель линии. В ней лежит Collector со значением LVLValue.",
+      "В Play подойди к BuyUpgr. Подсказка должна показывать 10 монет. Покупку подключим следующим шагом.",
+    ],
+  },
+  {
+    lesson: 10, step: 6, title: "Покупаем улучшение", where: "В конец того же Script в BuyUpgr, после вызова showPrice()",
+    code: `prompt.Triggered:Connect(function(player)
+    local coins = player.leaderstats["Монеты"]
+    local price = level.Value * 10
+
+    if coins.Value < price then
+        prompt.ActionText = "Не хватает монет"
+        task.delay(1, showPrice)
+        return
+    end
+
+    coins.Value = coins.Value - price
+    level.Value = level.Value + 1
+    showPrice()
+end)`,
+    params: [
+      "В Play проверь сообщение «Не хватает монет», затем набери 10 монет и купи улучшение у BuyUpgr. Увидишь LVL 2 и цену 20 монет. Следующий кубик даст 2 монеты, а уровень игрока на табло останется прежним.",
+      "Самостоятельно предскажи цену следующего улучшения и доход после него. Затем проверь оба числа в Play.",
     ],
   },
 
   // ---------- УРОК 11 ----------
   {
-    lesson: 11, title: "Кнопка покупки дроппера", where: "Script внутри кнопки. Внутри кнопки нужен ProximityPrompt, в ServerStorage — Dropper2",
+    lesson: 11, step: 1, title: "Готовим кнопку покупки", where: "Новый Script в Workspace → BuyDrop",
     code: `local button = script.Parent
-local cost = 50
-
-button.ProximityPrompt.Triggered:Connect(function(player)
+local prompt = button.ProximityPrompt
+local model = game.ServerStorage.Dropper2
+local cost = 50`,
+    params: [
+      "model — постройка, которую достанем со склада. Убедись, что ты положил туда всю модель Dropper2.",
+    ],
+  },
+  {
+    lesson: 11, step: 2, title: "Проверяем, хватает ли монет", where: "В конец того же Script в BuyDrop",
+    code: `prompt.Triggered:Connect(function(player)
     local coins = player.leaderstats["Монеты"]
-    if coins.Value >= cost then
-        coins.Value = coins.Value - cost
-        game.ServerStorage.Dropper2.Parent = workspace.Tycoon
-        button:Destroy()
+
+    if coins.Value < cost then
+        return
     end
+
+    -- Здесь появится покупка
 end)`,
     params: [
-      "cost — цена дроппера",
-      "Dropper2 — имя предмета на складе. Так же можно покупать ленту, стену или декор",
-      "Для третьей покупки скопируй кнопку и поменяй имя предмета и цену",
+      "Triggered передаёт игрока, который нажал кнопку. Если у него меньше 50 монет, return завершает обработку нажатия.",
+    ],
+  },
+  {
+    lesson: 11, step: 3, title: "Достаём постройку со склада", where: "Вместо комментария «Здесь появится покупка» внутри функции в BuyDrop",
+    code: `    coins.Value = coins.Value - cost
+    model.Parent = workspace
+    button:Destroy()`,
+    params: [
+      "В Play нажми E у BuyDrop сначала с суммой меньше 50, затем с 50 монетами или больше. При успешной покупке спишутся 50 монет, кнопка исчезнет, вторая линия заработает.",
+      "Подними уровень одной линии и сравни таблички. У каждой копии своё значение LVLValue.",
+      "Самостоятельно сделай покупку дома. Скопируй Script из BuyDrop в BuyHouse и поменяй имя модели в строке local model на Treehouse. В Play купи дом за 50 монет.",
+    ],
+  },
+
+  // ---------- УРОК 12 ----------
+  {
+    lesson: 12, step: 1, title: "Открываем кнопку через 5 секунд", where: "Новый Script в Workspace → Dropper (Model) → BuySuperKarim",
+    code: `local button = script.Parent
+local prompt = button.ProximityPrompt
+local onOff = button.OnOff
+
+task.wait(5)
+prompt.Enabled = true`,
+    params: [
+      "Начни Play рядом с кнопкой и убедись, что подсказка появляется через 5 секунд. Для этой проверки можно временно поставить SpawnLocation рядом с кнопкой.",
+    ],
+  },
+  {
+    lesson: 12, step: 2, title: "Включаем ускорение и ставим паузу", where: "В конец того же Script в BuySuperKarim",
+    code: `prompt.Triggered:Connect(function()
+    if not prompt.Enabled then return end
+    prompt.Enabled = false
+    onOff.Value = true
+
+    task.wait(3)
+    onOff.Value = false
+
+    task.wait(10)
+    prompt.Enabled = true
+end)`,
+    params: [
+      "Кнопка сразу прячется. В Play после нажатия проверь через Explorer, что OnOff.Value включается, затем выключается. Подсказка должна появиться снова через 13 секунд после нажатия.",
+    ],
+  },
+  {
+    lesson: 12, step: 3, title: "Находим переключатель из дроппера", where: "В Script внутри детали Dropper из урока 10, сразу после local dropper = script.Parent",
+    code: `local onOff = dropper.Parent.BuySuperKarim.OnOff`,
+    params: [
+      "dropper.Parent поднимает нас к модели, где рядом с деталью Dropper лежит кнопка BuySuperKarim.",
+    ],
+  },
+  {
+    lesson: 12, step: 4, title: "Меняем частоту выпуска кубиков", where: "В том же Script дроппера замени task.wait(1) внутри while на этот фрагмент",
+    code: `    if onOff.Value then
+        task.wait(0.1)
+    else
+        task.wait(1)
+    end`,
+    params: [
+      "В Play сравни выпуск кубиков до нажатия, во время супер-дропа и после него. Проверь, что кнопку можно нажать ещё раз после паузы.",
+      "Самостоятельно повтори шаги для Dropper2 из урока 11. Временно вынеси модель из ServerStorage в Workspace, поставь её собственную кнопку BuySuperKarim рядом с её лентой, обнови её два скрипта и верни модель на склад. После покупки проверь, что каждая кнопка ускоряет свою линию.",
     ],
   },
 
@@ -1943,6 +2092,8 @@ if (typeof window !== 'undefined') {
       // Обновление бейджа счетчика
       if (currentLessonObj && filteredScripts.length === 0 && searchQuery.trim() === '') {
         counterBadge.textContent = 'Только теория';
+      } else if (currentLessonObj && searchQuery.trim() === '' && filteredScripts.every(item => item.step)) {
+        counterBadge.textContent = `Шаги · ${filteredScripts.length}`;
       } else {
         counterBadge.textContent = `${filteredScripts.length} ${pluralizeScripts(filteredScripts.length)}`;
       }
@@ -1988,7 +2139,7 @@ if (typeof window !== 'undefined') {
           <div class="card-top">
             <div class="card-title-group">
               <span class="card-lesson-tag" ${tagStyle}>${tagText}</span>
-              <h3 class="script-title">${escapeHtml(scriptItem.title)}</h3>
+              <h3 class="script-title">${scriptItem.step ? `Шаг ${scriptItem.step}. ` : ''}${escapeHtml(scriptItem.title)}</h3>
             </div>
             <button class="copy-button" data-index="${index}">
               📋 Копировать
@@ -2010,7 +2161,7 @@ if (typeof window !== 'undefined') {
                 <div class="code-dot yellow"></div>
                 <div class="code-dot green"></div>
               </div>
-              <span>Roblox Lua Script</span>
+              <span>${scriptItem.step ? 'Фрагмент Luau' : 'Roblox Lua Script'}</span>
             </div>
             <pre class="code-block"><code>${highlightedHtml}</code></pre>
           </div>
@@ -2018,7 +2169,7 @@ if (typeof window !== 'undefined') {
           <div class="params-container">
             <div class="params-title">
               <span>⚙️</span>
-              <span>Что можно менять в коде:</span>
+              <span>${scriptItem.step ? 'Подсказка к шагу' : 'Что можно менять в коде:'}</span>
             </div>
             <ul class="params-list">
               ${paramsHtml}

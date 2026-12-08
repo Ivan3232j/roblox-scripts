@@ -112,58 +112,70 @@ end)
 
 ---
 
-## Урок 10. Дроппер и лента
+## Урок 10. Дроппер и его уровень
 
 ### Теория
 
 **Сердце любого тайкуна**
-- Дроппер — каждые несколько секунд выпускает кубик
+
+- Дроппер — выпускает один кубик в секунду
 - Лента — везёт кубик вперёд
 - Коллектор — ловит кубик и превращает его в монеты
 
 **Как устроена лента**
+
 Лента сама стоит на месте, но толкает всё, что на ней лежит. Для этого задаём ей скорость поверхности — AssemblyLinearVelocity.
 
 **LookVector**
+
 Направление, куда «смотрит» передняя грань детали. Лента толкает кубики именно туда. Если кубики едут не в ту сторону — поверни ленту на 180°.
 
 **Цикл while**
+
 while true do ... end повторяет код бесконечно. Внутри обязательно должна быть пауза task.wait — иначе игра зависнет.
 
-**Как собрать на карте**
+**Собери линию в Explorer**
 
-```
+```text
 Workspace
-└─ Tycoon (Model)
-   ├─ Dropper (Part, Anchored)   — висит над началом ленты
-   │   └─ Script
-   ├─ Belt (Part, Anchored)      — длинная плоская деталь
-   │   └─ Script
-   └─ Collector (Part, Anchored) — стоит в конце ленты
-       └─ Script
+└─ Dropper (Model)
+   ├─ Dropper (Part) — висит над началом ленты
+   ├─ Belt (Part) — длинная плоская лента
+   ├─ Collector (Part) — стоит в конце ленты
+   │  ├─ LVLValue (IntValue)
+   │  └─ BillboardGui
+   │     └─ TextLabel
+   └─ BuyUpgr (Part) — кнопка рядом с лентой
+      └─ ProximityPrompt
 ```
 
-**Уровень снова пригодился**
-Коллектор даёт за кубик столько монет, какой у игрока уровень. Значит, покупка уровня из урока 9 теперь ускоряет весь тайкун.
+**Настрой детали**
 
-### Скрипты
+- На всех четырёх деталях включи Anchored. Оставь CanTouch включённым у Collector.
+- В Collector задай LVLValue.Value = 1. Для таблички включи TextScaled, задай BackgroundTransparency = 1 и подними BillboardGui над коллектором через StudsOffset.
 
-**Лента**
-Где: Script внутри длинной плоской детали. Деталь должна быть Anchored
+**За что отвечает каждый уровень**
 
-```lua
+«Уровень» на табло управляет доходом за клик. LVLValue хранит уровень конкретного дроппера и определяет доход за кубик. Улучшение дроппера стоит его текущий уровень × 10 монет.
+
+### Практика
+
+#### Шаг 1. Запускаем ленту
+
+Новый Script в Workspace → Dropper (Model) → Belt
+
+```luau
 local belt = script.Parent
 belt.AssemblyLinearVelocity = belt.CFrame.LookVector * 8
 ```
 
-Что можно менять:
-- 8 — скорость ленты
-- Кубики едут не туда — поверни ленту инструментом Rotate на 180°
+- LookVector задаёт направление, а 8 — скорость. В Play встань на ленту. Она должна везти к Collector. Если везёт обратно, поверни её на 180°.
 
-**Дроппер**
-Где: Script внутри детали над началом ленты. Деталь должна быть Anchored
+#### Шаг 2. Выпускаем кубики
 
-```lua
+Новый Script в Workspace → Dropper (Model) → Dropper (Part)
+
+```luau
 local dropper = script.Parent
 
 while true do
@@ -172,87 +184,178 @@ while true do
     block.Size = Vector3.new(1, 1, 1)
     block.Position = dropper.Position - Vector3.new(0, 2, 0)
     block.Parent = workspace
-    task.wait(2)
+    task.wait(1)
 end
 ```
 
-Что можно менять:
-- task.wait(2) — как часто падают кубики
-- Vector3.new(1, 1, 1) — размер кубика
-- Name = "Drop" не меняй — по этому имени коллектор узнаёт кубик
+- Кубик появится на 2 studs ниже детали Dropper. В Play дождись двух кубиков и проверь, что они падают на ленту и едут к коллектору.
 
-**Коллектор**
-Где: Script внутри детали в конце ленты. Деталь должна быть Anchored
+#### Шаг 3. Меняем кубики на монеты
 
-```lua
+Новый Script в Workspace → Dropper (Model) → Collector
+
+```luau
 local collector = script.Parent
+local level = collector.LVLValue
 
 collector.Touched:Connect(function(hit)
-    if hit.Name == "Drop" then
-        hit:Destroy()
-        local player = game.Players:GetPlayers()[1]
-        local coins = player.leaderstats["Монеты"]
-        local lvl = player.leaderstats["Уровень"]
-        coins.Value = coins.Value + lvl.Value
-    end
+    if hit.Name ~= "Drop" then return end
+    hit:Destroy()
+
+    local player = game.Players:GetPlayers()[1]
+    local stats = player and player:FindFirstChild("leaderstats")
+    if not stats then return end
+
+    local coins = stats["Монеты"]
+    coins.Value = coins.Value + level.Value
 end)
 ```
 
-Что можно менять:
-- coins.Value + lvl.Value — сколько стоит кубик. Попробуй lvl.Value * 5
-- GetPlayers()[1] — первый игрок на сервере. Для игры одному этого хватает
+- Имя Drop связывает кубик с коллектором. GetPlayers()[1] отдаёт монеты первому игроку, поэтому проверяй эту версию в одиночном Play.
+- Дождись, когда кубик коснётся Collector. Кубик исчезнет, а «Монеты» на табло вырастут на 1.
+
+#### Шаг 4. Показываем уровень над лентой
+
+Второй Script в Collector. Назови его ShowLevel
+
+```luau
+local collector = script.Parent
+local level = collector.LVLValue
+local label = collector.BillboardGui.TextLabel
+
+local function showLevel()
+    label.Text = "LVL " .. level.Value
+end
+
+showLevel()
+level:GetPropertyChangedSignal("Value"):Connect(showLevel)
+```
+
+- showLevel() рисует надпись при запуске. Сигнал Value запускает ту же функцию при изменении уровня.
+- В Play найди над коллектором LVL 1.
+
+#### Шаг 5. Считаем и показываем цену
+
+Новый Script в Workspace → Dropper (Model) → BuyUpgr
+
+```luau
+local button = script.Parent
+local prompt = button.ProximityPrompt
+local level = button.Parent.Collector.LVLValue
+
+local function showPrice()
+    local price = level.Value * 10
+    prompt.ActionText = "Купить за " .. price .. " монет"
+end
+
+prompt.ObjectText = "Уровень +1"
+showPrice()
+```
+
+- button.Parent — модель линии. В ней лежит Collector со значением LVLValue.
+- В Play подойди к BuyUpgr. Подсказка должна показывать 10 монет. Покупку подключим следующим шагом.
+
+#### Шаг 6. Покупаем улучшение
+
+В конец того же Script в BuyUpgr, после вызова showPrice()
+
+```luau
+prompt.Triggered:Connect(function(player)
+    local coins = player.leaderstats["Монеты"]
+    local price = level.Value * 10
+
+    if coins.Value < price then
+        prompt.ActionText = "Не хватает монет"
+        task.delay(1, showPrice)
+        return
+    end
+
+    coins.Value = coins.Value - price
+    level.Value = level.Value + 1
+    showPrice()
+end)
+```
+
+- В Play проверь сообщение «Не хватает монет», затем набери 10 монет и купи улучшение у BuyUpgr. Увидишь LVL 2 и цену 20 монет. Следующий кубик даст 2 монеты, а уровень игрока на табло останется прежним.
+- Самостоятельно предскажи цену следующего улучшения и доход после него. Затем проверь оба числа в Play.
 
 ---
 
-## Урок 11. Покупаем второй дроппер
+## Урок 11. Покупаем дроппер и дом
 
 ### Теория
 
 **Склад и витрина**
+
 Всё, что лежит в ServerStorage, игрок не видит, и скрипты там не работают. Как только кнопка переносит предмет в Workspace — он появляется, и его скрипт сам запускается.
 
 **Как подготовить дроппер**
-- Скопируй первый дроппер (Ctrl + D) вместе со скриптом
-- Назови копию Dropper2 и поставь чуть дальше над лентой
-- Перетащи Dropper2 в ServerStorage
 
-**Как собрать на карте**
+- Выдели модель Dropper в Workspace, нажми Ctrl + D и назови копию Dropper2. Внутри останутся все детали, скрипты и отдельное значение LVLValue.
+- Передвинь всю копию в свободное место рядом с первой линией. Поставь модель дома Treehouse в другом свободном месте.
+- Перетащи Dropper2 и Treehouse в ServerStorage. Кнопки покупки оставь в Workspace.
 
-```
+**Склад и кнопки в Explorer**
+
+```text
 ServerStorage
-└─ Dropper2 (Part, Anchored)
-    └─ Script        — тот же скрипт дроппера
-
+├─ Dropper2 (Model)
+└─ Treehouse (Model)
 Workspace
-└─ Tycoon (Model)
-   └─ BuyDropper (Part, Anchored)
-       ├─ ProximityPrompt
-       └─ Script
+├─ Dropper (Model)
+├─ BuyDrop (Part)
+│  └─ ProximityPrompt
+└─ BuyHouse (Part)
+   └─ ProximityPrompt
 ```
 
-**Кнопка исчезает**
-После покупки кнопка удаляет сама себя. Так один и тот же дроппер нельзя купить дважды.
+**Настрой подсказки**
 
-### Скрипты
+Включи Anchored у кнопок. В ProximityPrompt задай ObjectText «Второй дроппер» и «Дом». Для обеих кнопок задай ActionText «Купить за 50 монет».
 
-**Кнопка покупки дроппера**
-Где: Script внутри кнопки. Внутри кнопки нужен ProximityPrompt, в ServerStorage — Dropper2
+### Практика
 
-```lua
+#### Шаг 1. Готовим кнопку покупки
+
+Новый Script в Workspace → BuyDrop
+
+```luau
 local button = script.Parent
+local prompt = button.ProximityPrompt
+local model = game.ServerStorage.Dropper2
 local cost = 50
+```
 
-button.ProximityPrompt.Triggered:Connect(function(player)
+- model — постройка, которую достанем со склада. Убедись, что ты положил туда всю модель Dropper2.
+
+#### Шаг 2. Проверяем, хватает ли монет
+
+В конец того же Script в BuyDrop
+
+```luau
+prompt.Triggered:Connect(function(player)
     local coins = player.leaderstats["Монеты"]
-    if coins.Value >= cost then
-        coins.Value = coins.Value - cost
-        game.ServerStorage.Dropper2.Parent = workspace.Tycoon
-        button:Destroy()
+
+    if coins.Value < cost then
+        return
     end
+
+    -- Здесь появится покупка
 end)
 ```
 
-Что можно менять:
-- cost — цена дроппера
-- Dropper2 — имя предмета на складе. Так же можно покупать ленту, стену или декор
-- Для третьей покупки скопируй кнопку и поменяй имя предмета и цену
+- Triggered передаёт игрока, который нажал кнопку. Если у него меньше 50 монет, return завершает обработку нажатия.
+
+#### Шаг 3. Достаём постройку со склада
+
+Вместо комментария «Здесь появится покупка» внутри функции в BuyDrop
+
+```luau
+    coins.Value = coins.Value - cost
+    model.Parent = workspace
+    button:Destroy()
+```
+
+- В Play нажми E у BuyDrop сначала с суммой меньше 50, затем с 50 монетами или больше. При успешной покупке спишутся 50 монет, кнопка исчезнет, вторая линия заработает.
+- Подними уровень одной линии и сравни таблички. У каждой копии своё значение LVLValue.
+- Самостоятельно сделай покупку дома. Скопируй Script из BuyDrop в BuyHouse и поменяй имя модели в строке local model на Treehouse. В Play купи дом за 50 монет.
